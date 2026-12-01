@@ -1,0 +1,40 @@
+# 项目名、网络名、数据卷名都经 .env 配置（带默认值），部署到 VPS 时
+# 若与现有容器/网络/卷重名，只改 .env 里的这三个值即可，不用改本文件。
+name: ${COMPOSE_PROJECT_NAME:-diaoyouquan}
+
+services:
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./uploads:/code/uploads
+    depends_on:
+      - db
+    networks:
+      - diaoyouquan-net
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-diaoyouquan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-diaoyouquan}
+    # 只绑本机回环地址，不开放公网
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - diaoyouquan-pgdata:/var/lib/postgresql/data
+    networks:
+      - diaoyouquan-net
+    restart: unless-stopped
+
+networks:
+  diaoyouquan-net:
+    name: ${NETWORK_NAME:-diaoyouquan-net}
+
+volumes:
+  diaoyouquan-pgdata:
+    name: ${VOLUME_NAME:-diaoyouquan-pgdata}

@@ -1,0 +1,76 @@
+{
+  "pages": [
+    "pages/home/index/index",
+    "pages/home/spots/spots",
+    "pages/home/spot-detail/spot-detail",
+    "pages/home/reports/reports",
+    "pages/home/publish/publish",
+    "pages/home/tools/tools",
+    "pages/venue/list/list",
+    "pages/venue/detail/detail",
+    "pages/booking/create/create",
+    "pages/booking/list/list",
+    "pages/booking/detail/detail",
+    "pages/competition/list/list",
+    "pages/competition/detail/detail",
+    "pages/competition/create/create",
+    "pages/competition/score/score",
+    "pages/competition/ranking/ranking",
+    "pages/competition/archive/archive",
+    "pages/club/list/list",
+    "pages/club/detail/detail",
+    "pages/club/apply/apply",
+    "pages/club/manage/manage",
+    "pages/profile/index/index",
+    "pages/profile/friends/friends",
+    "pages/profile/chat/chat",
+    "pages/profile/archive/archive",
+    "pages/merchant/dashboard/dashboard",
+    "pages/merchant/venue/venue",
+    "pages/merchant/booking/booking",
+    "pages/merchant/members/members",
+    "pages/merchant/stocking/stocking",
+    "pages/merchant/ledger/ledger",
+    "pages/merchant/staff/staff",
+    "pages/merchant/report/report",
+    "pages/merchant/shop/shop",
+    "pages/merchant/activity/activity",
+    "pages/merchant/platform/platform",
+    "pages/merchant/apply/apply"
+  ],
+  "tabBar": {
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "color": "#6B7A7A",
+    "list": [
+      {
+        "pagePath": "pages/home/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/home/spots/spots",
+        "text": "钓点"
+      },
+      {
+        "pagePath": "pages/venue/list/list",
+        "text": "钓场"
+      },
+      {
+        "pagePath": "pages/competition/list/list",
+        "text": "比赛"
+      },
+      {
+        "pagePath": "pages/profile/index/index",
+        "text": "我的"
+      }
+    ],
+    "selectedColor": "#0F5F5C"
+  },
+  "window": {
+    "backgroundColor": "#F4F6F5",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0F5F5C",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "钓友圈"
+  }
+}
