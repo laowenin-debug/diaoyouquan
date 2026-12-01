@@ -1,0 +1,53 @@
+<view wx:if="{{spot}}">
+  <view class="photo-row">
+    <view class="photo-block" wx:for="{{photos}}" wx:key="index">{{item}}</view>
+  </view>
+
+  <view class="card">
+    <view class="spot-name">{{spot.name}}</view>
+    <view class="spot-tags">
+      <text class="tag">{{spot.waterType}}</text>
+      <text class="tag">{{spot.city}}</text>
+      <text class="tag tag-danger" wx:if="{{spot.isBanned}}">禁钓区</text>
+      <text class="tag tag-amber" wx:if="{{spot.isPrivate}}">私人水域</text>
+    </view>
+    <view class="text-secondary">{{spot.area}} · {{spot.visits}}人去过 · {{spot.likes}}人点赞</view>
+  </view>
+
+  <view class="warn-card" wx:if="{{spot.isBanned}}">⚠️ 禁钓区，请勿前往</view>
+  <view class="warn-card amber" wx:if="{{spot.isPrivate}}">🔒 私人水域，需经主人同意</view>
+
+  <view class="section-title">环境与水情介绍</view>
+  <view class="card">
+    <view>{{envIntro}}</view>
+  </view>
+
+  <view class="card privacy-card">
+    <view class="privacy-title">📍 位置隐私</view>
+    <view wx:if="{{spot.exactVisible}}">精确位置：仅钓位主人/授权好友可见（演示：你可查看）</view>
+    <view wx:else>{{spot.area}} · 精确位置仅钓位主人/授权好友可见</view>
+  </view>
+
+  <view class="section-title">鱼情记录（{{spot.reports.length}}）</view>
+  <view class="card report-row" wx:for="{{spot.reports}}" wx:key="id">
+    <view class="report-fish">🐟 {{item.fish}} {{item.weight}}</view>
+    <view class="text-secondary">{{item.user}} · {{item.date}} · {{item.bait}} · {{item.depth}} · {{item.method}}</view>
+  </view>
+  <view class="empty" wx:if="{{!spot.reports.length}}">暂无鱼情记录</view>
+
+  <view class="section-title">钓友评价</view>
+  <view class="card">
+    <view class="empty">暂无评价，快来分享你的钓后感受吧</view>
+  </view>
+
+  <view class="btn-row">
+    <view class="btn-mini {{fav ? 'amber' : ''}}" bindtap="onFavTap">{{fav ? '★ 已收藏' : '☆ 收藏'}}</view>
+    <view class="btn-mini" bindtap="goReports">查看全部鱼情</view>
+    <view class="btn-mini amber" bindtap="goPublish">发布鱼情</view>
+  </view>
+  <view class="nav-bar">
+    <view class="btn-primary {{spot.isBanned ? 'btn-disabled' : ''}}" bindtap="onNavTap">🧭 导航前往</view>
+  </view>
+  <view style="height: 140rpx;"></view>
+</view>
+<view class="empty" wx:else>钓位不存在</view>

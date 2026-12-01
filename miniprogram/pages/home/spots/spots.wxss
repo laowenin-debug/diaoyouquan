@@ -1,0 +1,46 @@
+.filter-row {
+  padding: 16rpx 20rpx 0;
+}
+
+.spot-card {
+  margin: 0 20rpx 16rpx;
+}
+
+.spot-top {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.spot-name {
+  flex: 1;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.tag-danger {
+  background: #FDECEC;
+  color: #E64340;
+}
+
+.spot-tags {
+  margin-bottom: 8rpx;
+}
+
+.spot-stats {
+  display: flex;
+  gap: 28rpx;
+  color: #6B7A7A;
+  font-size: 26rpx;
+  margin-top: 14rpx;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #FFFFFF;
+  padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -2rpx 12rpx rgba(31, 42, 42, 0.08);
+}

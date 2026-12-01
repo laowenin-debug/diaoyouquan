@@ -1,0 +1,32 @@
+<view class="section-title">天气预报</view>
+<view class="chip-row">
+  <text wx:for="{{cities}}" wx:key="index" class="chip {{city === item ? 'chip-active' : ''}}" bindtap="onCityTap" data-city="{{item}}">{{item}}</text>
+</view>
+<view class="card">
+  <view class="weather-row" wx:for="{{week}}" wx:key="date">
+    <view class="w-date">{{item.date}} {{item.weekday}}</view>
+    <view class="w-cond">{{item.icon}} {{item.cond}}</view>
+    <view class="w-temp">{{item.low}}°~{{item.high}}°</view>
+    <view class="w-wind">{{item.wind}}{{item.level}}</view>
+    <view class="w-index {{item.index >= 75 ? 'good' : 'bad'}}">{{item.index}}分 · {{item.indexText}}</view>
+  </view>
+</view>
+<view class="section-title">潮汐表</view>
+<view class="chip-row">
+  <text wx:for="{{ports}}" wx:key="index" class="chip {{portIndex === index ? 'chip-active' : ''}}" bindtap="onPortTap" data-index="{{index}}">{{item}}</text>
+</view>
+<view class="card" wx:for="{{tideDays}}" wx:key="date">
+  <view class="tide-date">{{item.date}} {{item.weekday}}</view>
+  <view class="tide-row" wx:for="{{item.tides}}" wx:key="time">
+    <text class="tide-type {{item.type === '涨潮' ? 'up' : 'down'}}">{{item.type}}</text>
+    <text class="tide-time">{{item.time}}</text>
+    <view class="tide-bar"><view class="tide-fill" style="width: {{item.bar}}%;"></view></view>
+    <text class="tide-height">{{item.height}}m</text>
+  </view>
+</view>
+<view class="section-title">最佳出钓时间</view>
+<view class="card">
+  <view class="best-day" wx:for="{{bestDays}}" wx:key="date">🎣 {{item.date}}（{{item.weekday}}）钓鱼指数 {{item.index}}分 · {{item.indexText}}</view>
+  <view class="best-time" wx:for="{{bestTimes}}" wx:key="index">⏰ {{item}}</view>
+</view>
+<view style="height: 40rpx;"></view>

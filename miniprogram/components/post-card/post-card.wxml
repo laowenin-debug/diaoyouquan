@@ -1,0 +1,29 @@
+<view class="post-card" catchtap="onCardTap">
+  <view class="post-head">
+    <view class="avatar-block" style="width: 84rpx; height: 84rpx; background: {{post.avatarColor}};">{{post.emoji}}</view>
+    <view class="post-user">
+      <view class="post-name">{{post.name}}</view>
+      <view class="post-time">{{post.time}}</view>
+    </view>
+    <view class="tag" wx:if="{{post.venue}}">{{post.venue}}</view>
+  </view>
+  <view class="post-text">{{post.text}}</view>
+  <view class="post-images" wx:if="{{post.images && post.images.length}}">
+    <block wx:for="{{post.images}}" wx:key="index">
+      <image wx:if="{{item.type === 'file'}}" class="post-img" src="{{item.value}}" mode="aspectFill"></image>
+      <view wx:else class="post-img">{{item.value}}</view>
+    </block>
+  </view>
+  <view class="post-fish" wx:if="{{post.fish}}">
+    <text class="tag tag-amber">🎣 {{post.fish}} {{post.weight}}</text>
+  </view>
+  <view class="post-actions">
+    <view class="action {{post.liked ? 'liked' : ''}}" catchtap="onLikeTap">👍 {{post.likes}}</view>
+    <view class="action" catchtap="onCommentTap">💬 {{post.comments.length}}条评论</view>
+  </view>
+  <view class="post-comments" wx:if="{{post.comments && post.comments.length}}">
+    <view class="comment" wx:for="{{post.comments}}" wx:key="index">
+      <text class="comment-name">{{item.name}}：</text><text>{{item.text}}</text>
+    </view>
+  </view>
+</view>

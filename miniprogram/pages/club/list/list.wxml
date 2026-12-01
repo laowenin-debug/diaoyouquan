@@ -1,0 +1,30 @@
+<view class="search-bar">
+  <input class="search-input" placeholder="搜索俱乐部名称 / 负责人" value="{{keyword}}" bindinput="onSearchInput" />
+</view>
+
+<view class="chip-row">
+  <view wx:for="{{cities}}" wx:key="*this" class="chip {{city === item ? 'chip-active' : ''}}" data-city="{{item}}" bindtap="onCityTap">{{item}}</view>
+</view>
+
+<view wx:if="{{filteredClubs.length}}">
+  <view wx:for="{{filteredClubs}}" wx:key="id" class="card club-card" data-id="{{item.id}}" bindtap="onClubTap">
+    <view class="club-head">
+      <view class="club-avatar">🏆</view>
+      <view class="club-main">
+        <view class="club-name">{{item.name}}</view>
+        <view class="club-meta">📍{{item.city}} · 会长：{{item.leader}} · {{item.memberCount}}人</view>
+      </view>
+      <view class="badge {{item.status === '已通过' ? 'badge-pass' : 'badge-pending'}}">{{item.status}}</view>
+    </view>
+    <view class="club-intro">{{item.intro}}</view>
+    <view class="club-foot">
+      <text class="text-secondary">近期活动 {{item.events.length}} 场</text>
+      <text class="link-text">查看主页 ›</text>
+    </view>
+  </view>
+</view>
+<view wx:else class="empty">没有找到符合条件的俱乐部，换个关键词试试</view>
+
+<view class="bottom-bar">
+  <button class="btn-primary" bindtap="goApply">＋ 申请入驻</button>
+</view>

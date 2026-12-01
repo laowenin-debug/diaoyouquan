@@ -1,0 +1,118 @@
+.archive-page {
+  padding-bottom: 40rpx;
+}
+
+.stats-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.stat-cell {
+  width: 50%;
+  text-align: center;
+  padding: 20rpx 0;
+  box-sizing: border-box;
+}
+
+.stat-cell:nth-child(odd) {
+  border-right: 2rpx solid #F0F3F3;
+}
+
+.stat-num {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #0F5F5C;
+}
+
+.fish-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #F0F3F3;
+}
+
+.fish-row:last-child {
+  border-bottom: none;
+}
+
+.fish-name {
+  font-size: 30rpx;
+  font-weight: bold;
+}
+
+.spot-row {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #F0F3F3;
+}
+
+.spot-row:last-child {
+  border-bottom: none;
+}
+
+.spot-name {
+  flex: 1;
+  font-size: 30rpx;
+}
+
+.summary-card {
+  background: #0F5F5C;
+}
+
+.summary-year {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #FFFFFF;
+  margin-bottom: 12rpx;
+}
+
+.summary-text {
+  font-size: 30rpx;
+  color: #FFFFFF;
+  line-height: 1.6;
+}
+
+.summary-detail {
+  margin-top: 12rpx;
+  color: #BFD9D7;
+}
+
+.album-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.album-cell {
+  width: 25%;
+  text-align: center;
+  padding: 16rpx 0;
+  box-sizing: border-box;
+}
+
+.album-emoji {
+  display: block;
+  font-size: 56rpx;
+  background: #F4F6F5;
+  border-radius: 16rpx;
+  margin: 0 8rpx;
+  padding: 16rpx 0;
+}
+
+.album-label {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #6B7A7A;
+}
+
+.btn-line {
+  padding: 0 20rpx;
+  gap: 20rpx;
+}
+
+.btn-line .btn-primary,
+.btn-line .btn-amber {
+  flex: 1;
+}

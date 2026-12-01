@@ -1,0 +1,45 @@
+<view class="card">
+  <view class="form-row">
+    <text class="form-label">俱乐部名称</text>
+    <input class="form-input" placeholder="请输入俱乐部名称" value="{{name}}" bindinput="onNameInput" />
+  </view>
+  <view class="form-row">
+    <text class="form-label">所在地</text>
+    <picker mode="selector" range="{{cities}}" value="{{cityIndex}}" bindchange="onCityChange">
+      <view class="picker-text">{{cities[cityIndex]}} ›</view>
+    </picker>
+  </view>
+  <view class="form-row">
+    <text class="form-label">负责人姓名</text>
+    <input class="form-input" placeholder="请输入负责人姓名" value="{{leader}}" bindinput="onLeaderInput" />
+  </view>
+  <view class="form-row">
+    <text class="form-label">负责人电话</text>
+    <input class="form-input" type="number" placeholder="请输入11位手机号" value="{{phone}}" bindinput="onPhoneInput" maxlength="11" />
+  </view>
+</view>
+
+<view class="section-title">俱乐部简介</view>
+<view class="card">
+  <textarea class="intro-input" placeholder="介绍一下俱乐部的定位、活动和氛围，让钓友了解你们" value="{{intro}}" bindinput="onIntroInput" maxlength="200" />
+</view>
+
+<view class="section-title">证明资料</view>
+<view class="card">
+  <view class="proof-row">
+    <view>
+      <view class="row-name">📎 身份 / 俱乐部证明</view>
+      <view class="text-secondary">上传相关证明照片，供平台审核使用</view>
+    </view>
+    <button class="btn-mini" bindtap="onChooseProof">{{proofUploaded ? '已上传 ✓' : '上传'}}</button>
+  </view>
+</view>
+
+<view class="card note-card">
+  <text class="text-secondary">📌 提交后进入平台审核，审核通过后俱乐部才能获得活动发布权限，审核结果会在俱乐部列表中显示。</text>
+</view>
+
+<view class="bottom-bar">
+  <button class="btn-primary form-btn" bindtap="onSubmit">提交申请</button>
+  <button class="btn-ghost form-btn" bindtap="goBack">返回</button>
+</view>

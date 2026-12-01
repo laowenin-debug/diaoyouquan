@@ -1,0 +1,82 @@
+.page {
+  background: #F4F6F5;
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+}
+
+.tab-bar {
+  display: flex;
+  background: #FFFFFF;
+  padding: 16rpx 20rpx 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  font-size: 28rpx;
+  color: #6B7A7A;
+  padding-bottom: 20rpx;
+  border-bottom: 4rpx solid transparent;
+}
+
+.tab-active {
+  color: #0F5F5C;
+  font-weight: bold;
+  border-bottom-color: #0F5F5C;
+}
+
+.order-card {
+  padding: 24rpx;
+}
+
+.order-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.order-head .row-name {
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.order-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.order-price {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #0F5F5C;
+}
+
+.st-pending {
+  background: #FDF3E0;
+  color: #C07F16;
+}
+
+.st-paid {
+  background: #E6F2F1;
+  color: #0F5F5C;
+}
+
+.st-done {
+  background: #EDF2F2;
+  color: #6B7A7A;
+}
+
+.st-cancel {
+  background: #FDECEC;
+  color: #C0392B;
+}
+
+.btn-wrap {
+  padding: 12rpx 20rpx 0;
+}

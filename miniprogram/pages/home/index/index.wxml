@@ -1,0 +1,91 @@
+<view class="head">
+  <view class="head-title">今天去哪里钓鱼</view>
+  <view class="city-row">
+    <text wx:for="{{cities}}" wx:key="index" class="chip {{city === item ? 'chip-active' : ''}}" bindtap="onCityTap" data-city="{{item}}">{{item}}</text>
+  </view>
+</view>
+
+<view class="search-bar">
+  <input class="search-input" placeholder="搜动态 / 钓场 / 野钓钓位" value="{{keyword}}" bindinput="onSearchInput" bindconfirm="onSearchConfirm" />
+  <view class="search-btn" bindtap="onSearchTap">搜索</view>
+</view>
+
+<view class="card" wx:if="{{searching}}">
+  <view class="result-head">
+    <text>搜索结果（{{searchResults.length}}）</text>
+    <text class="clear" bindtap="onClearSearch">清除</text>
+  </view>
+  <view wx:if="{{searchResults.length}}">
+    <view class="result-item" wx:for="{{searchResults}}" wx:key="id" bindtap="onSearchResultTap" data-kind="{{item.kind}}" data-id="{{item.id}}">
+      <text class="tag">{{item.kind}}</text>
+      <view class="result-text">
+        <view class="result-title">{{item.title}}</view>
+        <view class="text-secondary">{{item.sub}}</view>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+  <view class="empty" wx:else>没有找到相关内容，换个关键词试试</view>
+</view>
+
+<view class="shortcut-grid">
+  <view class="shortcut" bindtap="goSpots">
+    <view class="shortcut-icon">📍</view>
+    <view>野钓钓位</view>
+  </view>
+  <view class="shortcut" bindtap="goReports">
+    <view class="shortcut-icon">🐟</view>
+    <view>鱼情</view>
+  </view>
+  <view class="shortcut" bindtap="goTools">
+    <view class="shortcut-icon">🌤️</view>
+    <view>天气</view>
+  </view>
+  <view class="shortcut" bindtap="goVenues">
+    <view class="shortcut-icon">🏞️</view>
+    <view>钓场</view>
+  </view>
+</view>
+
+<view class="card weather-strip" wx:if="{{todayWeather}}">
+  <view class="w-left">
+    <view class="w-cond">{{todayWeather.icon}} {{todayWeather.cond}} {{todayWeather.low}}°~{{todayWeather.high}}°</view>
+    <view class="text-secondary">{{city}} · {{todayWeather.date}} {{todayWeather.weekday}} · {{todayWeather.wind}}{{todayWeather.level}}</view>
+  </view>
+  <view class="w-right">
+    <view class="w-index">{{todayWeather.index}}分</view>
+    <view class="w-index-text">钓鱼指数·{{todayIndexText}}</view>
+  </view>
+</view>
+
+<view class="section-title">附近热门野钓点</view>
+<view class="card spot-row" wx:for="{{hotSpots}}" wx:key="id" bindtap="goSpotDetail" data-id="{{item.id}}">
+  <view class="spot-emoji">📍</view>
+  <view class="spot-info">
+    <view class="spot-name">{{item.name}}</view>
+    <view class="text-secondary">{{item.area}} · {{item.waterType}} · {{item.visits}}人去过</view>
+  </view>
+  <text class="tag" wx:if="{{item.isBanned}}">禁钓区</text>
+  <text class="tag tag-amber" wx:if="{{item.isPrivate}}">私人水域</text>
+  <text class="arrow">›</text>
+</view>
+<view class="empty" wx:if="{{!hotSpots.length}}">当前城市暂无热门钓点</view>
+
+<view class="section-title">今日鱼情</view>
+<view class="card report-row" wx:for="{{todayReports}}" wx:key="id" bindtap="goReportSpot" data-id="{{item.spotId}}">
+  <view class="report-fish">🐟 {{item.fish}} {{item.weight}}</view>
+  <view class="text-secondary">{{item.spotName}} · {{item.user}} · {{item.bait}} · {{item.depth}} · {{item.method}}</view>
+</view>
+<view class="empty" wx:if="{{!todayReports.length}}">今日暂无鱼情，快来发布第一条</view>
+<view class="more-row" wx:if="{{todayReports.length}}">
+  <text bindtap="goReports">查看全部实时鱼情 ›</text>
+</view>
+
+<view class="section-title">钓友圈动态</view>
+<block wx:for="{{feed}}" wx:key="id">
+  <post-card post="{{item}}" bind:like="onPostLike" bind:comment="onPostComment" bind:tap="onPostTap"></post-card>
+</block>
+<view class="empty" wx:if="{{!feed.length}}">暂无动态</view>
+
+<view class="fab" bindtap="goPublish">＋ 发布</view>
+<view style="height: 140rpx;"></view>

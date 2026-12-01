@@ -1,0 +1,73 @@
+<view wx:if="{{comp}}">
+  <view class="card head-card">
+    <text class="comp-name">{{comp.name}}</text>
+    <view class="meta text-secondary">{{comp.date}} {{comp.weekday}} {{comp.time}} · {{comp.venueName}}</view>
+    <view class="meta"><text class="tag">{{comp.status}}</text><text wx:if="{{comp.rule}}" class="text-secondary">计分：{{comp.rule}}</text></view>
+    <view wx:if="{{locked}}" class="lock-tip">🔒 成绩已锁定，不可再录入或修改成绩</view>
+  </view>
+
+  <view class="section-title">比赛计时</view>
+  <view class="card timer-card">
+    <text class="timer-text">{{timerText}}</text>
+    <text class="text-secondary">状态：{{timerState}}（计时演示）</text>
+    <view class="btn-line">
+      <button class="btn-mini" bindtap="onTimerStart" disabled="{{timerState === '进行中'}}">开始</button>
+      <button class="btn-mini amber" bindtap="onTimerPause" disabled="{{timerState !== '进行中'}}">暂停</button>
+      <button class="btn-mini danger" bindtap="onTimerEnd" disabled="{{timerState === '未开始' || timerState === '已结束'}}">结束</button>
+    </view>
+  </view>
+
+  <view class="section-title">选手签到（{{comp.entries.length}}人）</view>
+  <view class="card">
+    <view wx:if="{{!comp.entries.length}}" class="text-secondary">暂无报名选手</view>
+    <view wx:for="{{comp.entries}}" wx:key="id" class="entry-row">
+      <view class="entry-info">
+        <text class="row-name">{{item.no}}号 {{item.name}}</text>
+        <text class="text-secondary">{{item.group || '未分组'}}</text>
+      </view>
+      <button class="btn-mini {{item.checkedIn ? '' : 'amber'}}" data-id="{{item.id}}" bindtap="onToggleCheckin">{{item.checkedIn ? '已签到' : '签到'}}</button>
+    </view>
+  </view>
+
+  <view class="section-title">称重录入</view>
+  <view class="card">
+    <view class="form-row">
+      <text class="form-label">选手</text>
+      <picker mode="selector" range="{{entryNames}}" value="{{scoreEntryIndex}}" bindchange="onScoreEntryChange">
+        <view class="picker-text">{{entryNames[scoreEntryIndex] || '暂无选手'}} ▾</view>
+      </picker>
+    </view>
+    <view class="form-row">
+      <text class="form-label">总重(kg)</text>
+      <input class="form-input" type="digit" placeholder="例如：12.5" value="{{weight}}" bindinput="onWeightInput" />
+    </view>
+    <view class="form-row">
+      <text class="form-label">尾数</text>
+      <input class="form-input" type="number" placeholder="例如：18" value="{{count}}" bindinput="onCountInput" />
+    </view>
+    <view class="form-row">
+      <text class="form-label">最大单尾</text>
+      <input class="form-input" type="digit" placeholder="单尾最重(kg)，例如：1.8" value="{{maxSingle}}" bindinput="onMaxSingleInput" />
+    </view>
+    <view class="btn-line">
+      <button class="btn-mini amber" bindtap="onChoosePhoto">📷 上传称重照片</button>
+      <text wx:if="{{photoAdded}}" class="text-secondary">已添加1张照片（演示）</text>
+    </view>
+    <button class="btn-primary form-btn" bindtap="onSubmitScore" disabled="{{locked}}">提交成绩</button>
+    <view class="tip text-secondary">成绩修改留痕：录入人、录入时间已记录，重复录入将覆盖同一选手的旧成绩。</view>
+  </view>
+
+  <view class="section-title" wx:if="{{scoredList.length}}">已录入成绩</view>
+  <view class="card" wx:if="{{scoredList.length}}">
+    <view wx:for="{{scoredList}}" wx:key="entryId" class="score-row">
+      <text class="row-name">{{item.no}}号 {{item.name}}</text>
+      <text>{{item.weight}}kg · {{item.count}}尾 · 单尾{{item.maxSingle}}kg</text>
+      <text class="text-secondary">由{{item.by}}录入 {{item.time}}</text>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <button class="btn-amber form-btn" bindtap="goRanking">🏆 查看排行榜</button>
+  </view>
+</view>
+<view wx:else class="empty">未找到该比赛</view>

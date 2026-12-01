@@ -1,0 +1,36 @@
+<view class="page">
+  <view class="card">
+    <button class="btn-primary form-btn" bindtap="toggleAdd">{{showAdd ? '收起新增记录' : '＋ 新增放鱼记录'}}</button>
+    <view wx:if="{{showAdd}}" class="add-form">
+      <view class="form-row"><text class="form-label">鱼塘</text><picker mode="selector" range="{{formPondLabels}}" value="{{formPondIndex}}" bindchange="onFormPondChange"><view class="picker-text">{{formPondLabels[formPondIndex]}} ›</view></picker></view>
+      <view class="form-row"><text class="form-label">日期</text><picker mode="date" value="{{form.date}}" bindchange="onFormDateChange"><view class="picker-text">{{form.date}} ›</view></picker></view>
+      <input class="form-input" placeholder="鱼种（必填，如：鲤鱼）" value="{{form.fish}}" data-field="fish" bindinput="onFormInput" />
+      <input class="form-input" placeholder="数量（尾，必填）" type="number" value="{{form.qty}}" data-field="qty" bindinput="onFormInput" />
+      <input class="form-input" placeholder="重量（斤，必填）" type="digit" value="{{form.weight}}" data-field="weight" bindinput="onFormInput" />
+      <input class="form-input" placeholder="单价（元/斤，必填）" type="digit" value="{{form.unitPrice}}" data-field="unitPrice" bindinput="onFormInput" />
+      <view class="cost-line">成本合计：<text class="cost-num">¥{{cost}}</text><text class="text-secondary">（重量 × 单价自动计算）</text></view>
+      <input class="form-input" placeholder="供应商" value="{{form.supplier}}" data-field="supplier" bindinput="onFormInput" />
+      <button class="btn-primary form-btn" bindtap="saveRecord">保存放鱼记录</button>
+    </view>
+  </view>
+
+  <view class="card filter-card">
+    <view class="form-row"><text class="form-label">按鱼塘筛选</text><picker mode="selector" range="{{pondLabels}}" value="{{filterPondIndex}}" bindchange="onFilterPondChange"><view class="picker-text">{{pondLabels[filterPondIndex]}} ›</view></picker></view>
+  </view>
+
+  <view class="section-title">放鱼记录（最新在前）</view>
+  <view class="card record-card" wx:for="{{filtered}}" wx:key="id">
+    <view class="row-line"><text class="row-name">🐟 {{item.fish}} · {{item.weight}}斤</text><text class="tag">{{item.date}}</text></view>
+    <view class="text-secondary">{{item.venueName}} · {{item.pondName}}</view>
+    <view class="text-secondary">数量 {{item.qty}}尾 · 单价 ¥{{item.unitPrice}}/斤 · 成本 ¥{{item.cost}}</view>
+    <view class="text-secondary" wx:if="{{item.supplier}}">供应商：{{item.supplier}}</view>
+    <view class="btn-line"><button class="btn-mini amber" data-id="{{item.id}}" bindtap="publishNotice">发布放鱼公告</button></view>
+  </view>
+  <view class="card" wx:if="{{filtered.length === 0}}"><view class="empty">该鱼塘暂无放鱼记录</view></view>
+
+  <view class="section-title">各鱼塘放鱼汇总</view>
+  <view class="card" wx:for="{{groups}}" wx:key="pondName">
+    <view class="row-line"><text class="row-name">{{item.venueName}} · {{item.pondName}}</text><text class="text-secondary">{{item.records.length}} 次</text></view>
+    <view class="text-secondary">累计放鱼 {{item.totalWeight}}斤 · 累计成本 ¥{{item.totalCost}}</view>
+  </view>
+</view>

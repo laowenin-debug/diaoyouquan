@@ -1,0 +1,67 @@
+<view class="page">
+  <view class="card">
+    <view class="section-title" style="margin:0 0 8rpx;">🎣 预约下单</view>
+    <view class="text-secondary">选好钓场、鱼塘和场次，提交后到店线下付款登记</view>
+
+    <view class="form-row">
+      <text class="form-label">钓场</text>
+      <picker mode="selector" range="{{venueNames}}" value="{{venueIndex}}" bindchange="onVenueChange" class="picker-text">
+        <view class="picker-box">{{venueNames[venueIndex]}} ▾</view>
+      </picker>
+    </view>
+
+    <view class="form-row">
+      <text class="form-label">鱼塘</text>
+      <picker mode="selector" range="{{pondNames}}" value="{{pondIndex}}" bindchange="onPondChange" class="picker-text">
+        <view class="picker-box">{{pondNames[pondIndex]}} ▾</view>
+      </picker>
+    </view>
+
+    <view class="form-row">
+      <text class="form-label">日期</text>
+      <picker mode="date" value="{{date}}" start="{{minDate}}" bindchange="onDateChange" class="picker-text">
+        <view class="picker-box">{{date}} ▾</view>
+      </picker>
+    </view>
+
+    <view class="form-row">
+      <text class="form-label">场次</text>
+      <picker mode="selector" range="{{sessions}}" value="{{sessionIndex}}" bindchange="onSessionChange" class="picker-text">
+        <view class="picker-box">{{sessions[sessionIndex]}} ▾</view>
+      </picker>
+    </view>
+
+    <view class="form-row">
+      <text class="form-label">钓位</text>
+      <view class="mode-row">
+        <view class="chip {{spotMode === 'self' ? 'chip-active' : ''}}" bindtap="onSetMode" data-mode="self">自己选钓位</view>
+        <view class="chip {{spotMode === 'owner' ? 'chip-active' : ''}}" bindtap="onSetMode" data-mode="owner">老板安排</view>
+      </view>
+    </view>
+
+    <view wx:if="{{spotMode === 'self'}}">
+      <view class="text-secondary" style="margin: 8rpx 0 16rpx;">仅显示空闲钓位，点击选择</view>
+      <view wx:if="{{freeSpots.length}}">
+        <block wx:for="{{freeSpots}}" wx:key="id">
+          <view class="spot-chip {{selectedSpotId === item.id ? 'spot-chip-active' : ''}}" bindtap="onSelectSpot" data-id="{{item.id}}" data-no="{{item.no}}" data-price="{{item.price}}">{{item.no}} · ¥{{item.price}}</view>
+        </block>
+      </view>
+      <view wx:else class="empty" style="padding: 24rpx 0;">该鱼塘暂无空闲钓位，可切换为老板安排</view>
+    </view>
+    <view wx:if="{{spotMode === 'owner'}}" class="owner-tip">🐟 由钓场老板到店后安排钓位，提交后钓位显示为“待安排”</view>
+  </view>
+
+  <view class="card price-card">
+    <view>
+      <view class="text-secondary">应付金额（线下付款）</view>
+      <view class="price">¥{{price}}</view>
+    </view>
+    <view class="text-secondary price-note">预约人：{{customer}}</view>
+    <view class="text-secondary price-note">第一阶段仅支持线下付款登记</view>
+  </view>
+
+  <view class="btn-wrap">
+    <button class="btn-primary form-btn" bindtap="onSubmit">提交预约</button>
+    <button class="btn-ghost" bindtap="onGoList">查看我的预约</button>
+  </view>
+</view>

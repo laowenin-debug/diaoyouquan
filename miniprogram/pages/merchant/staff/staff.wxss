@@ -1,0 +1,20 @@
+.page {
+  padding-bottom: 40rpx;
+}
+
+.form-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+}
+
+.log-item {
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #F0F3F3;
+  font-size: 28rpx;
+  color: #1F2A2A;
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}

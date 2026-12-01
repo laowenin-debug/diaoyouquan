@@ -1,0 +1,118 @@
+.head-card {
+  padding: 28rpx;
+}
+
+.comp-name {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.meta {
+  margin-top: 10rpx;
+}
+
+.lock-badge {
+  margin-top: 16rpx;
+  background: #FDF3E0;
+  color: #C07F16;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  font-size: 26rpx;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #F4F6F5;
+}
+
+.rank-row:last-child {
+  border-bottom: none;
+}
+
+.rank-num {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #F4F6F5;
+  color: #6B7A7A;
+  font-weight: bold;
+  font-size: 30rpx;
+  flex-shrink: 0;
+  margin-right: 20rpx;
+}
+
+.rank-top {
+  background: #0F5F5C;
+  color: #FFFFFF;
+}
+
+.rank-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.rank-medal {
+  font-size: 40rpx;
+}
+
+.group-block {
+  padding: 8rpx 0;
+}
+
+.group-name {
+  font-weight: bold;
+  color: #0F5F5C;
+  font-size: 30rpx;
+}
+
+.appeal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12rpx 0;
+  border-bottom: 2rpx solid #F4F6F5;
+}
+
+.appeal-row text:first-child {
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.appeal-form {
+  margin-top: 20rpx;
+}
+
+.picker-text {
+  flex: 1;
+  background: #F4F6F5;
+  border-radius: 12rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 20rpx;
+}
+
+.appeal-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: #F4F6F5;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  height: 140rpx;
+  font-size: 28rpx;
+  margin-bottom: 16rpx;
+}
+
+.bottom-bar {
+  padding: 8rpx 20rpx 40rpx;
+}
+
+.tip {
+  text-align: center;
+  margin: 16rpx 0;
+  line-height: 1.6;
+}

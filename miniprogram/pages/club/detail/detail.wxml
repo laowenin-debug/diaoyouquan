@@ -1,0 +1,47 @@
+<view wx:if="{{club}}">
+  <view class="card club-head-card">
+    <view class="club-banner">🏆</view>
+    <view class="club-name">{{club.name}}</view>
+    <view class="club-meta">📍{{club.city}} · 会长：{{club.leader}} · {{club.memberCount}}人</view>
+    <view class="badge {{club.status === '已通过' ? 'badge-pass' : 'badge-pending'}}">{{club.status}}</view>
+  </view>
+
+  <view class="section-title">俱乐部介绍</view>
+  <view class="card">
+    <text>{{club.intro}}</text>
+  </view>
+
+  <view class="section-title">成员（{{club.members.length}}）</view>
+  <view class="card">
+    <view wx:for="{{club.members}}" wx:key="id" class="member-row">
+      <view class="avatar-block member-avatar">🎣</view>
+      <view class="member-name">{{item.name}}</view>
+      <view class="tag {{item.role === '会长' ? '' : 'tag-amber'}}">{{item.role}}</view>
+    </view>
+  </view>
+
+  <view class="section-title">近期活动</view>
+  <view class="card" wx:if="{{club.events.length}}">
+    <view wx:for="{{club.events}}" wx:key="name" class="event-row" data-type="{{item.type}}" bindtap="onEventTap">
+      <view>
+        <view class="event-name">{{item.name}}</view>
+        <view class="text-secondary">{{item.date}} · {{item.type}}</view>
+      </view>
+      <text class="link-text">›</text>
+    </view>
+  </view>
+  <view class="card empty-card" wx:else>
+    <text class="text-secondary">暂无近期活动</text>
+  </view>
+
+  <view class="card note-card">
+    <text class="text-secondary">📌 俱乐部需平台审核通过后才能获得活动发布权限。</text>
+  </view>
+
+  <view class="bottom-bar">
+    <button class="btn-primary" bindtap="onJoin" wx:if="{{!isMember}}">申请加入</button>
+    <button class="btn-primary" wx:else disabled>已是成员</button>
+    <button class="btn-amber" bindtap="goManage" wx:if="{{isLeader}}">俱乐部管理</button>
+  </view>
+</view>
+<view wx:else class="empty">未找到该俱乐部</view>

@@ -1,0 +1,89 @@
+.photo-row {
+  display: flex;
+  gap: 12rpx;
+  padding: 20rpx;
+}
+
+.photo-block {
+  flex: 1;
+  height: 160rpx;
+  background: #E6F2F1;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64rpx;
+}
+
+.spot-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.spot-tags {
+  margin-bottom: 8rpx;
+}
+
+.tag-danger {
+  background: #FDECEC;
+  color: #E64340;
+}
+
+.warn-card {
+  margin: 0 20rpx 16rpx;
+  background: #FDECEC;
+  color: #E64340;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-weight: bold;
+}
+
+.warn-card.amber {
+  background: #FDF3E0;
+  color: #C07F16;
+}
+
+.privacy-card {
+  background: #E6F2F1;
+}
+
+.privacy-title {
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.report-row {
+  margin: 0 20rpx 16rpx;
+}
+
+.report-fish {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 6rpx;
+}
+
+.btn-row {
+  display: flex;
+  gap: 12rpx;
+  padding: 8rpx 20rpx;
+}
+
+.btn-row .btn-mini {
+  flex: 1;
+  text-align: center;
+}
+
+.nav-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #FFFFFF;
+  padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -2rpx 12rpx rgba(31, 42, 42, 0.08);
+}
+
+.btn-disabled {
+  background: #C9D1D1;
+}

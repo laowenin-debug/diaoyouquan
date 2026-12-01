@@ -1,0 +1,69 @@
+<view class="page">
+  <view class="card note-card">
+    <text>🛡️ 平台管理演示：正式版由服务端角色校验与审计日志保障。</text>
+  </view>
+
+  <view class="section-title">商户入驻审核</view>
+  <view class="card" wx:for="{{applications}}" wx:key="name">
+    <view class="form-row">
+      <text class="row-name">{{item.name}}</text>
+      <text class="tag {{item.status === '待审核' ? 'tag-amber' : ''}}">{{item.status}}</text>
+    </view>
+    <view class="text-secondary">申请人：{{item.applicant}} · {{item.phone}}</view>
+    <view class="text-secondary" wx:if="{{item.type}}">{{item.type}} · {{item.city}}<text wx:if="{{item.address}}"> · {{item.address}}</text></view>
+    <view class="text-secondary">申请日期：{{item.date}}</view>
+    <view class="btn-line" wx:if="{{item.status === '待审核'}}">
+      <button class="btn-mini" data-index="{{index}}" bindtap="approveApp">通过</button>
+      <button class="btn-mini danger" data-index="{{index}}" bindtap="rejectApp">拒绝</button>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!applications.length}}">暂无入驻申请</view>
+
+  <view class="section-title">俱乐部审核</view>
+  <view class="card">
+    <view class="text-secondary">已有 {{passedClubCount}} 个俱乐部通过审核，可发布活动。</view>
+  </view>
+  <view class="card" wx:for="{{pendingClubs}}" wx:key="id">
+    <view class="form-row">
+      <text class="row-name">{{item.name}}</text>
+      <text class="tag tag-amber">{{item.status}}</text>
+    </view>
+    <view class="text-secondary">{{item.city}} · 会长：{{item.leader}} · {{item.memberCount}} 人</view>
+    <view class="text-secondary">{{item.intro}}</view>
+    <view class="btn-line">
+      <button class="btn-mini" data-id="{{item.id}}" bindtap="approveClub">通过</button>
+      <button class="btn-mini danger" data-id="{{item.id}}" bindtap="rejectClub">拒绝</button>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!pendingClubs.length}}">暂无待审核俱乐部</view>
+
+  <view class="section-title">申诉处理</view>
+  <view class="card" wx:for="{{appeals}}" wx:key="appealId">
+    <view class="form-row">
+      <text class="row-name">{{item.compName}}</text>
+      <text class="tag {{item.status === '已处理' ? '' : 'tag-amber'}}">{{item.status}}</text>
+    </view>
+    <view class="text-secondary">申诉人：{{item.entryName}}</view>
+    <view class="appeal-reason">{{item.reason}}</view>
+    <view class="btn-line" wx:if="{{item.status === '待处理'}}">
+      <button class="btn-mini" data-comp="{{item.compId}}" data-appeal="{{item.appealId}}" bindtap="handleAppeal">处理</button>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!appeals.length}}">暂无申诉记录</view>
+
+  <view class="section-title">违规处理</view>
+  <view class="card" wx:for="{{users}}" wx:key="id">
+    <view class="form-row">
+      <view class="avatar-block" style="background:{{item.avatarColor}}; width:72rpx; height:72rpx; margin-right:16rpx;">{{item.emoji}}</view>
+      <text class="row-name">{{item.name}}</text>
+      <text class="tag">{{item.level}}</text>
+      <text class="tag tag-amber" wx:if="{{item.muted}}">已禁言</text>
+      <text class="tag tag-amber" wx:if="{{item.banned}}">已拉黑</text>
+    </view>
+    <view class="text-secondary">{{item.role === 'admin' ? '平台管理员' : (item.role === 'venueOwner' ? '钓场主' : '钓友')}} · 发帖 {{item.postCount}} 条 · {{item.joinDate}} 加入</view>
+    <view class="btn-line">
+      <button class="btn-mini amber" data-id="{{item.id}}" bindtap="toggleMute">{{item.muted ? '取消禁言' : '禁言'}}</button>
+      <button class="btn-mini danger" data-id="{{item.id}}" bindtap="toggleBan">{{item.banned ? '取消拉黑' : '拉黑'}}</button>
+    </view>
+  </view>
+</view>

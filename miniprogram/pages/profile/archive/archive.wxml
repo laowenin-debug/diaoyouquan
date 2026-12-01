@@ -1,0 +1,71 @@
+<view class="archive-page">
+  <!-- 核心数据 -->
+  <view class="card stats-grid">
+    <view class="stat-cell">
+      <view class="stat-num">{{trips}}</view>
+      <view class="text-secondary">累计出钓（次）</view>
+    </view>
+    <view class="stat-cell">
+      <view class="stat-num">{{fishKinds}}</view>
+      <view class="text-secondary">钓获鱼种</view>
+    </view>
+    <view class="stat-cell">
+      <view class="stat-num">{{maxSingle.weight}}</view>
+      <view class="text-secondary">最大单尾（{{maxSingle.fish}}）</view>
+    </view>
+    <view class="stat-cell">
+      <view class="stat-num">{{spotCount}}</view>
+      <view class="text-secondary">去过钓点</view>
+    </view>
+    <view class="stat-cell">
+      <view class="stat-num">¥{{avgCost}}</view>
+      <view class="text-secondary">每次出钓平均花费</view>
+    </view>
+  </view>
+
+  <!-- 钓获鱼种 -->
+  <view class="section-title">钓获鱼种</view>
+  <view class="card">
+    <view wx:if="{{fishList.length === 0}}" class="empty">暂无渔获记录</view>
+    <view wx:for="{{fishList}}" wx:key="fish" class="fish-row">
+      <text class="fish-name">🐟 {{item.fish}}</text>
+      <text class="text-secondary">{{item.count}}次 · 最大单尾 {{item.maxWeight}}斤</text>
+    </view>
+  </view>
+
+  <!-- 去过钓点 -->
+  <view class="section-title">去过钓点（{{spotCount}}处）</view>
+  <view class="card">
+    <view wx:for="{{topSpots}}" wx:key="name" class="spot-row">
+      <text class="spot-name">📍 {{item.name}}</text>
+      <text class="tag {{item.type === '野钓' ? 'tag-amber' : ''}}">{{item.type}}</text>
+      <text class="text-secondary">{{item.count}}次</text>
+    </view>
+  </view>
+
+  <!-- 年度总结 -->
+  <view class="section-title">年度总结</view>
+  <view class="card summary-card">
+    <view class="summary-year">📊 2026年钓鱼总结</view>
+    <view class="summary-text">{{summary}}</view>
+    <view class="summary-detail text-secondary">累计出钓{{trips}}次，钓获{{fishKinds}}种鱼，最大单尾{{maxSingle.weight}}{{maxSingle.fish}}，平均每次花费¥{{avgCost}}，继续加油！</view>
+  </view>
+
+  <!-- 渔获相册 -->
+  <view class="section-title">渔获相册</view>
+  <view class="card">
+    <view wx:if="{{album.length === 0}}" class="empty">暂无渔获照片</view>
+    <view class="album-grid">
+      <view wx:for="{{album}}" wx:key="index" class="album-cell">
+        <text class="album-emoji">{{item.emoji}}</text>
+        <text class="album-label">{{item.fish}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="btn-line">
+    <button class="btn-primary" data-url="pages/home/spots/spots" bindtap="goTo">查看钓点</button>
+    <button class="btn-amber" data-url="pages/home/reports/reports" bindtap="goTo">查看鱼情</button>
+  </view>
+</view>

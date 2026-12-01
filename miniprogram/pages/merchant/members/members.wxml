@@ -1,0 +1,44 @@
+<view class="page">
+  <view class="search-bar">
+    <input class="search-input" placeholder="搜索姓名 / 电话" value="{{keyword}}" bindinput="onSearchInput" />
+  </view>
+  <view class="filter-bar">
+    <text wx:for="{{tags}}" wx:key="*this" class="chip {{activeTag === item ? 'chip-active' : ''}}" data-tag="{{item}}" bindtap="setTag">{{item}}</text>
+  </view>
+
+  <view class="card">
+    <button class="btn-primary form-btn" bindtap="toggleAdd">{{showAdd ? '收起新增客户' : '＋ 新增客户'}}</button>
+    <view wx:if="{{showAdd}}" class="add-form">
+      <input class="form-input" placeholder="姓名（必填）" value="{{newCustomer.name}}" data-field="name" bindinput="onNewInput" />
+      <input class="form-input" placeholder="电话（必填）" type="number" value="{{newCustomer.phone}}" data-field="phone" bindinput="onNewInput" />
+      <view class="form-row"><text class="form-label">等级</text><picker mode="selector" range="{{levels}}" bindchange="onLevelChange"><view class="picker-text">{{newCustomer.level}} ›</view></picker></view>
+      <button class="btn-primary form-btn" bindtap="addCustomer">保存客户</button>
+    </view>
+  </view>
+
+  <view class="card member-card" wx:for="{{filtered}}" wx:key="id">
+    <view bindtap="toggleDetail" data-id="{{item.id}}">
+      <view class="row-line">
+        <text class="row-name">{{item.name}}</text>
+        <text class="tag {{item.level === '钻石' ? 'tag-amber' : ''}}">{{item.level}}</text>
+      </view>
+      <view class="text-secondary">电话 {{item.phone}}</view>
+      <view class="text-secondary">累计消费 ¥{{item.totalSpent}} · 到店 {{item.visits}} 次 · 最近 {{item.lastVisit}}</view>
+      <view class="tag-row"><text class="tag" wx:for="{{item.tags}}" wx:key="*this">{{item}}</text></view>
+    </view>
+    <view wx:if="{{expandedId === item.id}}" class="detail">
+      <view class="section-mini">消费记录（预约订单）</view>
+      <view wx:if="{{history.length === 0}}"><text class="text-secondary">暂无预约消费记录</text></view>
+      <view class="history-row" wx:for="{{history}}" wx:key="id">
+        <text>{{item.venueName}} · {{item.pondName}} {{item.spotNo}}号位</text>
+        <text>{{item.date}} {{item.session}} · ¥{{item.price}} · {{item.status}}</text>
+      </view>
+      <view class="section-mini">调整等级</view>
+      <view class="btn-line">
+        <button class="btn-mini" wx:for="{{levels}}" wx:for-item="lv" wx:key="*this" data-id="{{item.id}}" data-level="{{lv}}" bindtap="changeLevel">{{lv}}</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{filtered.length === 0}}"><view class="empty">没有符合条件的客户</view></view>
+</view>

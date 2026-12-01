@@ -1,0 +1,52 @@
+<view class="card">
+  <view class="form-row">
+    <view class="form-label">发布类型</view>
+    <picker class="picker-text" range="{{types}}" value="{{typeIndex}}" bindchange="onTypeChange">{{types[typeIndex]}} ›</picker>
+  </view>
+  <view class="form-row">
+    <view class="form-label">钓点 / 钓场</view>
+    <picker class="picker-text" range="{{spotNames}}" value="{{spotIndex}}" bindchange="onSpotChange">{{spotNames[spotIndex]}} ›</picker>
+  </view>
+  <view class="form-row" wx:if="{{typeIndex === 2}}">
+    <view class="form-label">水域类型</view>
+    <picker class="picker-text" range="{{waterTypes}}" value="{{waterIndex}}" bindchange="onWaterChange">{{waterTypes[waterIndex]}} ›</picker>
+  </view>
+  <view class="form-row">
+    <view class="form-label">谁可以看</view>
+    <picker class="picker-text" range="{{visibilities}}" value="{{visIndex}}" bindchange="onVisChange">{{visibilities[visIndex]}} ›</picker>
+  </view>
+</view>
+
+<view class="card">
+  <textarea class="content-input" placeholder="分享你的钓鱼经历、鱼情或新钓点…" value="{{text}}" bindinput="onTextInput" maxlength="300"></textarea>
+  <view class="img-row">
+    <view class="img-item" wx:for="{{images}}" wx:key="index">
+      <image class="img-preview" src="{{item}}" mode="aspectFill"></image>
+      <view class="img-remove" bindtap="onRemoveImage" data-index="{{index}}">×</view>
+    </view>
+    <view class="img-add" bindtap="onChooseImage" wx:if="{{images.length < 3}}">＋<view class="img-add-text">添加图片</view></view>
+  </view>
+  <view class="text-secondary">最多上传3张图片</view>
+</view>
+
+<view class="card" wx:if="{{typeIndex !== 2}}">
+  <view class="form-row">
+    <view class="form-label">鱼种</view>
+    <picker class="picker-text" range="{{fishes}}" value="{{fishIndex}}" bindchange="onFishChange">{{fishes[fishIndex]}} ›</picker>
+  </view>
+  <view class="form-row">
+    <view class="form-label">重量（斤）</view>
+    <input class="form-input" placeholder="例如 2.5" value="{{weight}}" bindinput="onWeightInput" />
+  </view>
+</view>
+
+<view class="tip-card" wx:if="{{typeIndex === 2 && visIndex === 0}}">公开：所有钓友都能看到这个钓位，只显示大致区域，不显示精确位置。</view>
+<view class="tip-card" wx:if="{{typeIndex === 2 && visIndex === 1}}">好友可见：只有你的好友能看到这个钓位，好友可以看到精确位置。</view>
+<view class="tip-card" wx:if="{{typeIndex === 2 && visIndex === 2}}">仅自己可见：只有你自己能看到这个钓位，别人看不到。</view>
+<view class="tip-card" wx:if="{{typeIndex !== 2 && visIndex === 1}}">好友可见：只有你的好友能看到这条动态。</view>
+<view class="tip-card" wx:if="{{typeIndex !== 2 && visIndex === 2}}">仅自己可见：只有你自己能看到这条动态。</view>
+
+<view class="submit-bar">
+  <view class="btn-primary" bindtap="onSubmit">发布</view>
+</view>
+<view style="height: 120rpx;"></view>

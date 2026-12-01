@@ -1,0 +1,44 @@
+<view class="page">
+  <view class="card stat-card">
+    <view class="row-name">今日（{{form.date}}）</view>
+    <view class="stat-row">
+      <view><view class="stat-num green">¥{{todayIncome}}</view><view class="text-secondary">今日收入</view></view>
+      <view><view class="stat-num red">¥{{todayExpense}}</view><view class="text-secondary">今日支出</view></view>
+      <view><view class="stat-num">¥{{todayBalance}}</view><view class="text-secondary">今日结余</view></view>
+    </view>
+    <view class="stat-row">
+      <view><view class="stat-num green">¥{{monthIncome}}</view><view class="text-secondary">本月收入</view></view>
+      <view><view class="stat-num red">¥{{monthExpense}}</view><view class="text-secondary">本月支出</view></view>
+      <view><view class="stat-num">¥{{monthBalance}}</view><view class="text-secondary">本月结余</view></view>
+    </view>
+    <button class="btn-primary form-btn" bindtap="goReport">查看经营报表</button>
+  </view>
+
+  <view class="card">
+    <view class="row-name">记一笔</view>
+    <view class="form-row"><text class="form-label">日期</text><picker mode="date" value="{{form.date}}" bindchange="onDateChange"><view class="picker-text">{{form.date}} ›</view></picker></view>
+    <view class="form-row"><text class="form-label">类型</text><picker mode="selector" range="{{kinds}}" value="{{kindIndex}}" bindchange="onKindChange"><view class="picker-text">{{form.kind}} ›</view></picker></view>
+    <view class="form-row"><text class="form-label">分类</text><picker mode="selector" range="{{categories}}" value="{{catIndex}}" bindchange="onCatChange"><view class="picker-text">{{form.category}} ›</view></picker></view>
+    <input class="form-input" placeholder="金额（元，必填）" type="digit" value="{{form.amount}}" data-field="amount" bindinput="onFormInput" />
+    <input class="form-input" placeholder="备注（如：二号塘补鱼200斤）" value="{{form.note}}" data-field="note" bindinput="onFormInput" />
+    <button class="btn-primary form-btn" bindtap="saveRecord">保存账目</button>
+  </view>
+
+  <view class="section-title">各鱼塘收入（预约订单汇总）</view>
+  <view class="card" wx:for="{{pondIncome}}" wx:key="pondName">
+    <view class="row-line"><text class="row-name">{{item.venueName}} · {{item.pondName}}</text><text class="price">¥{{item.total}}</text></view>
+    <view class="text-secondary">{{item.count}} 笔有效订单（已取消除外）</view>
+  </view>
+
+  <view class="section-title">账目明细（最新在前）</view>
+  <view class="card record-row" wx:for="{{records}}" wx:key="id">
+    <view class="row-line">
+      <text class="row-name">{{item.category}}</text>
+      <text class="amount {{item.kind === '收入' ? 'green' : 'red'}}">{{item.kind === '收入' ? '+' : '-'}}¥{{item.amount}}</text>
+    </view>
+    <view class="text-secondary">{{item.date}} · {{item.kind}}<text wx:if="{{item.note}}"> · {{item.note}}</text></view>
+  </view>
+  <view class="card" wx:if="{{records.length === 0}}"><view class="empty">暂无账目</view></view>
+
+  <view class="tip card"><text class="text-secondary">经营结余按录入数据统计，不等于财务报表或纳税利润。</text></view>
+</view>

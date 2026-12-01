@@ -1,0 +1,115 @@
+.club-head-card {
+  text-align: center;
+  padding: 32rpx 24rpx;
+}
+
+.club-banner {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 24rpx;
+  background: #E6F2F1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60rpx;
+  margin: 0 auto 20rpx;
+}
+
+.club-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1F2A2A;
+}
+
+.club-meta {
+  font-size: 26rpx;
+  color: #6B7A7A;
+  margin-top: 10rpx;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  margin-top: 16rpx;
+}
+
+.badge-pass {
+  background: #E6F2F1;
+  color: #0F5F5C;
+}
+
+.badge-pending {
+  background: #FDF3E0;
+  color: #C07F16;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #F4F6F5;
+}
+
+.member-row:last-child {
+  border-bottom: none;
+}
+
+.member-avatar {
+  width: 64rpx;
+  height: 64rpx;
+  background: #0F5F5C;
+  margin-right: 20rpx;
+}
+
+.member-name {
+  flex: 1;
+  font-size: 30rpx;
+  font-weight: bold;
+}
+
+.event-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #F4F6F5;
+}
+
+.event-row:last-child {
+  border-bottom: none;
+}
+
+.event-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 6rpx;
+}
+
+.link-text {
+  font-size: 36rpx;
+  color: #6B7A7A;
+}
+
+.empty-card {
+  text-align: center;
+  padding: 40rpx 24rpx;
+}
+
+.note-card {
+  background: #FDF3E0;
+}
+
+.bottom-bar {
+  padding: 20rpx 20rpx 40rpx;
+}
+
+.bottom-bar button {
+  width: 100%;
+  margin-bottom: 16rpx;
+}
+
+.bottom-bar button[disabled] {
+  background: #C9D1D1;
+}

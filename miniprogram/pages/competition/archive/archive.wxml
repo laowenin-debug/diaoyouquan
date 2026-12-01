@@ -1,0 +1,24 @@
+<view wx:if="{{items.length === 0}}" class="empty">暂无已结束的赛事档案</view>
+
+<view wx:for="{{items}}" wx:key="id" class="card archive-card">
+  <view class="archive-head" data-id="{{item.id}}" bindtap="goDetail">
+    <text class="archive-name">{{item.name}}</text>
+    <text class="tag {{item.type === '比赛' ? '' : 'tag-amber'}}">{{item.type}}</text>
+  </view>
+  <view class="meta text-secondary" data-id="{{item.id}}" bindtap="goDetail">📅 {{item.date}} {{item.weekday}} · 📍 {{item.venueName}} · {{item.pondName}}</view>
+  <view class="winner-line" data-id="{{item.id}}" bindtap="goDetail">
+    <text class="winner-label">🥇 冠军</text>
+    <text class="row-name">{{item.winnerName}}</text>
+    <text class="text-secondary" wx:if="{{item.winnerWeight}}">总重 {{item.winnerWeight}}kg · {{item.winnerCount}}尾 · 单尾{{item.winnerMaxSingle}}kg</text>
+  </view>
+  <view class="stat-row">
+    <view class="stat"><text class="stat-num">{{item.registered}}</text><text class="text-secondary">参赛人数</text></view>
+    <view class="stat"><text class="stat-num">¥{{item.income}}</text><text class="text-secondary">报名收入</text></view>
+    <view class="stat"><text class="stat-num">{{item.appealsCount}}</text><text class="text-secondary">申诉数量</text></view>
+  </view>
+  <view class="meta">🏆 奖品：{{item.prize}}</view>
+  <view class="btn-line">
+    <button class="btn-mini" data-id="{{item.id}}" bindtap="goRanking">查看排名</button>
+    <button class="btn-mini amber" data-id="{{item.id}}" bindtap="goDetail">查看详情</button>
+  </view>
+</view>

@@ -1,0 +1,76 @@
+.page {
+  padding-bottom: 40rpx;
+}
+
+.stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.stat-cell {
+  width: 50%;
+  padding: 16rpx 0;
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1F2A2A;
+}
+
+.stat-num.income {
+  color: #0F5F5C;
+}
+
+.stat-num.expense {
+  color: #C96A2B;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 0;
+}
+
+.bar-label {
+  width: 110rpx;
+  flex-shrink: 0;
+  color: #6B7A7A;
+  font-size: 26rpx;
+}
+
+.bar-track {
+  flex: 1;
+  background: #E8EDED;
+  height: 18rpx;
+  border-radius: 9rpx;
+  overflow: hidden;
+}
+
+.bar-fill {
+  background: #0F5F5C;
+  height: 18rpx;
+  border-radius: 9rpx;
+}
+
+.bar-value {
+  width: 130rpx;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 26rpx;
+  color: #1F2A2A;
+}
+
+.bar-legend {
+  margin-top: 16rpx;
+  color: #6B7A7A;
+  font-size: 24rpx;
+}
+
+.note {
+  color: #6B7A7A;
+  font-size: 26rpx;
+  line-height: 40rpx;
+  margin-bottom: 16rpx;
+}

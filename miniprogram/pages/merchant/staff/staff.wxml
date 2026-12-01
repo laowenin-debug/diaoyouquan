@@ -1,0 +1,52 @@
+<view class="page">
+  <view class="card">
+    <view class="form-row">
+      <text class="row-name">员工管理</text>
+      <text class="text-secondary">共 {{staff.length}} 人</text>
+    </view>
+    <button class="btn-primary form-btn" bindtap="toggleForm">{{showForm ? '收起新增表单' : '新增员工'}}</button>
+  </view>
+
+  <view class="card" wx:if="{{showForm}}">
+    <view class="form-title">新增员工</view>
+    <input class="form-input" placeholder="员工姓名" value="{{formName}}" bindinput="onNameInput" />
+    <input class="form-input" placeholder="手机号" type="number" value="{{formPhone}}" bindinput="onPhoneInput" />
+    <view class="form-row">
+      <text class="form-label">角色</text>
+      <picker mode="selector" range="{{roles}}" value="{{formRoleIdx}}" bindchange="onFormRoleChange">
+        <view class="picker-text">{{roles[formRoleIdx]}} ▾</view>
+      </picker>
+    </view>
+    <view class="form-row">
+      <text class="form-label">所属钓场</text>
+      <picker mode="selector" range="{{venueNames}}" value="{{formVenueIdx}}" bindchange="onFormVenueChange">
+        <view class="picker-text">{{venueNames[formVenueIdx]}} ▾</view>
+      </picker>
+    </view>
+    <button class="btn-primary form-btn" bindtap="addStaff">保存新增</button>
+  </view>
+
+  <view class="section-title">员工列表</view>
+  <view class="card" wx:for="{{staff}}" wx:key="id">
+    <view class="form-row">
+      <text class="row-name">{{item.name}}</text>
+      <text class="tag">{{item.role}}</text>
+      <text class="text-secondary">{{item.phone}}</text>
+    </view>
+    <view class="text-secondary">{{item.venueName}}</view>
+    <view class="btn-line">
+      <picker mode="selector" range="{{roles}}" value="{{item.roleIdx}}" data-index="{{index}}" bindchange="onStaffRoleChange">
+        <button class="btn-mini">调整角色</button>
+      </picker>
+      <button class="btn-mini danger" data-index="{{index}}" bindtap="removeStaff">删除</button>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!staff.length}}">暂无员工</view>
+
+  <view class="section-title">操作日志</view>
+  <view class="card">
+    <view class="log-item" wx:for="{{logs}}" wx:key="*this">
+      <text>📋 {{item}}</text>
+    </view>
+  </view>
+</view>

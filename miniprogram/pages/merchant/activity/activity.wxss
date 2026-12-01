@@ -1,0 +1,44 @@
+.page {
+  padding-bottom: 40rpx;
+}
+
+.note-card {
+  background: #FDF3E0;
+  color: #8A5A12;
+  font-size: 28rpx;
+  line-height: 40rpx;
+}
+
+.chip-row {
+  padding: 8rpx 20rpx 0;
+}
+
+.entries {
+  margin-top: 16rpx;
+  padding-top: 8rpx;
+  border-top: 2rpx solid #F0F3F3;
+}
+
+.entry-row {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 0;
+  border-bottom: 2rpx solid #F0F3F3;
+}
+
+.entry-row:last-child {
+  border-bottom: none;
+}
+
+.entry-no {
+  width: 90rpx;
+  flex-shrink: 0;
+  color: #0F5F5C;
+  font-weight: bold;
+}
+
+.entry-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}

@@ -1,0 +1,95 @@
+<view wx:if="{{venue}}">
+  <!-- 钓场宣传主页头图区 -->
+  <view class="card hero-card">
+    <view class="hero-top">
+      <view class="venue-emoji" style="background:{{venue.color}}">{{venue.emoji}}</view>
+      <view class="hero-main">
+        <view class="venue-name">{{venue.name}}</view>
+        <view class="hero-tags">
+          <text class="tag">{{venue.city}}</text>
+          <text class="tag tag-amber">{{venue.type}}</text>
+          <text class="rating">★ {{venue.rating}}</text>
+        </view>
+      </view>
+      <view class="hero-price"><text class="price-num">¥{{venue.price}}</text><text class="text-secondary">/天起</text></view>
+    </view>
+    <view class="intro">{{venue.intro}}</view>
+    <view class="info-row" bindtap="onNav">
+      <text class="info-label">📍 地址</text>
+      <text class="info-value">{{venue.address}}</text>
+      <text class="info-action">导航 ›</text>
+    </view>
+    <view class="info-row" bindtap="onCall">
+      <text class="info-label">📞 电话</text>
+      <text class="info-value">{{venue.phone}}</text>
+      <text class="info-action">拨打 ›</text>
+    </view>
+    <view class="info-meta text-secondary">{{venue.pondCount}} 个鱼塘 · {{totalSpots}} 个钓位 · 空闲 {{freeCount}} 个</view>
+    <view class="fish-row">
+      <text wx:for="{{venue.fish}}" wx:key="*this" class="tag">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 鱼塘与钓位 -->
+  <view class="section-title">鱼塘与钓位</view>
+  <view wx:for="{{ponds}}" wx:key="id" class="card pond-card">
+    <view class="pond-head">
+      <text class="pond-name">{{item.name}}</text>
+      <text class="tag">{{item.type}}</text>
+      <text class="pond-price">¥{{item.price}}/天</text>
+      <text class="text-secondary">空闲 {{item.freeCount}} 个</text>
+    </view>
+    <view class="spot-grid">
+      <view wx:for="{{item.spots}}" wx:key="id" class="spot {{item.statusClass}}" data-no="{{item.no}}" data-status="{{item.status}}" data-price="{{item.price}}" data-pond="{{item.name}}" bindtap="onSpotTap">
+        <text class="spot-no">{{item.no}}</text>
+        <text class="spot-status">{{item.status}}</text>
+        <text class="spot-price">¥{{item.price}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 收费规则 -->
+  <view class="section-title">收费规则</view>
+  <view class="card">
+    <view wx:for="{{chargeRules}}" wx:key="pondId" class="rule-row">
+      <text class="rule-pond">{{item.pondName}}（{{item.pondType}}）</text>
+      <text class="rule-text">{{item.rule}}</text>
+    </view>
+    <view class="rule-note text-secondary">线下到店付款，不支持线上支付；节假日价格以钓场门口公示为准。</view>
+  </view>
+
+  <!-- 放鱼公告 -->
+  <view class="section-title">放鱼公告</view>
+  <view class="card">
+    <view wx:if="{{stockingList.length === 0}}" class="text-secondary">近期暂无放鱼公告</view>
+    <view wx:for="{{stockingList}}" wx:key="id" class="stock-row">
+      <view class="stock-emoji">🐟</view>
+      <view class="stock-main">
+        <view class="stock-title">{{item.date}} · {{item.pondName}} 放{{item.fish}}{{item.weight}}斤</view>
+        <view class="text-secondary">{{item.qty}}尾 · 供应商：{{item.supplier}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 鱼情 -->
+  <view class="section-title">鱼情动态</view>
+  <view class="card">
+    <view wx:if="{{relatedPosts.length === 0}}" class="text-secondary">暂无相关鱼情动态</view>
+    <view wx:for="{{relatedPosts}}" wx:key="id" class="post-row">
+      <view class="avatar-block" style="background:{{item.avatarColor}};width:72rpx;height:72rpx;">{{item.emoji}}</view>
+      <view class="post-main">
+        <view class="post-head"><text class="post-name">{{item.name}}</text><text class="text-secondary">{{item.time}}</text></view>
+        <view class="post-text">{{item.text}}</view>
+        <view class="post-meta text-secondary">{{item.venue}} · {{item.fish}} {{item.weight}} · 👍 {{item.likes}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="bottom-bar">
+    <button class="btn-primary btn-book" bindtap="goBooking">立即预约</button>
+    <button class="btn-amber btn-comp" bindtap="goCompetition">查看比赛</button>
+  </view>
+</view>
+
+<view wx:else class="empty">未找到该钓场</view>

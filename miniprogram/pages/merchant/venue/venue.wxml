@@ -1,0 +1,71 @@
+<view class="page">
+  <view class="card">
+    <button class="btn-primary form-btn" bindtap="toggleAddVenue">{{showAddVenue ? '收起新增钓场' : '＋ 新增钓场'}}</button>
+    <view wx:if="{{showAddVenue}}" class="add-form">
+      <input class="form-input" placeholder="钓场名称（必填）" value="{{newVenue.name}}" data-field="name" bindinput="onVenueInput" />
+      <input class="form-input" placeholder="城市（必填，如：厦门）" value="{{newVenue.city}}" data-field="city" bindinput="onVenueInput" />
+      <view class="form-row"><text class="form-label">类型</text><picker mode="selector" range="{{types}}" bindchange="onVenueTypeChange"><view class="picker-text">{{newVenue.type}} ›</view></picker></view>
+      <input class="form-input" placeholder="地址" value="{{newVenue.address}}" data-field="address" bindinput="onVenueInput" />
+      <input class="form-input" placeholder="联系电话" value="{{newVenue.phone}}" data-field="phone" bindinput="onVenueInput" />
+      <input class="form-input" placeholder="钓费（元/场）" type="digit" value="{{newVenue.price}}" data-field="price" bindinput="onVenueInput" />
+      <button class="btn-primary form-btn" bindtap="addVenue">保存钓场</button>
+    </view>
+  </view>
+
+  <view class="card venue-card" wx:for="{{venues}}" wx:key="id">
+    <view bindtap="toggleVenue" data-id="{{item.id}}">
+      <view class="row-line">
+        <text class="row-name">{{item.emoji}} {{item.name}}</text>
+        <text class="tag {{item.open ? '' : 'tag-amber'}}">{{item.open ? '营业中' : '暂停营业'}}</text>
+      </view>
+      <view class="text-secondary">{{item.city}} · {{item.type}} · {{item.address}}</view>
+      <view class="text-secondary">电话 {{item.phone}} · 钓费 ¥{{item.price}}/场 · {{item.ponds.length}} 个鱼塘 · {{expandedVenueId === item.id ? '收起 ▲' : '展开鱼塘 ▼'}}</view>
+    </view>
+    <view class="btn-line">
+      <button class="btn-mini" bindtap="toggleOpen" data-id="{{item.id}}">{{item.open ? '暂停营业' : '恢复营业'}}</button>
+      <button class="btn-mini amber" bindtap="toggleAddPond" data-venue="{{item.id}}">新增鱼塘</button>
+    </view>
+
+    <view wx:if="{{addPondVenueId === item.id}}" class="add-form">
+      <input class="form-input" placeholder="鱼塘名称（必填，如：一号塘）" value="{{newPond.name}}" data-field="name" bindinput="onPondInput" />
+      <input class="form-input" placeholder="鱼塘类型（如：黑坑/鲫鱼塘）" value="{{newPond.type}}" data-field="type" bindinput="onPondInput" />
+      <input class="form-input" placeholder="钓费（元/场）" type="digit" value="{{newPond.price}}" data-field="price" bindinput="onPondInput" />
+      <button class="btn-primary form-btn" bindtap="addPond" data-venue="{{item.id}}">保存鱼塘</button>
+    </view>
+
+    <view wx:if="{{expandedVenueId === item.id}}">
+      <view class="pond" wx:for="{{item.ponds}}" wx:key="id" wx:for-item="pond">
+        <view bindtap="togglePond" data-id="{{pond.id}}">
+          <view class="row-line">
+            <text class="row-name">🐟 {{pond.name}}（{{pond.type}}）</text>
+            <text class="text-secondary">{{pond.freeCount}}/{{pond.totalCount}} 空闲 · ¥{{pond.price}}</text>
+          </view>
+          <view class="text-secondary">{{expandedPondId === pond.id ? '收起钓位 ▲' : '展开钓位 ▼'}}</view>
+        </view>
+        <view wx:if="{{expandedPondId === pond.id}}">
+          <view class="spot" wx:for="{{pond.spots}}" wx:key="id" wx:for-item="spot">
+            <view class="spot-info">
+              <text class="spot-no">{{spot.no}}号位</text>
+              <text class="tag status-{{spot.statusClass}}">{{spot.status}}</text>
+              <text class="text-secondary">¥{{spot.price}}</text>
+            </view>
+            <view class="spot-actions">
+              <input class="price-input" type="digit" placeholder="改价" data-spot="{{spot.id}}" bindinput="onSpotPriceInput" />
+              <button class="btn-mini" data-venue="{{item.id}}" data-pond="{{pond.id}}" data-spot="{{spot.id}}" bindtap="saveSpotPrice">改价</button>
+              <button class="btn-mini amber" data-venue="{{item.id}}" data-pond="{{pond.id}}" data-spot="{{spot.id}}" bindtap="cycleSpotStatus">切换状态</button>
+            </view>
+          </view>
+          <view wx:if="{{pond.spots.length === 0}}"><view class="empty">该鱼塘暂无钓位</view></view>
+          <button class="btn-mini" bindtap="toggleAddSpot" data-pond="{{pond.id}}">＋ 新增钓位</button>
+          <view wx:if="{{addSpotPondId === pond.id}}" class="add-form">
+            <input class="form-input" placeholder="钓位号（必填，如：A6）" value="{{newSpot.no}}" data-field="no" bindinput="onSpotInput" />
+            <input class="form-input" placeholder="钓费（元/场，默认鱼塘价）" type="digit" value="{{newSpot.price}}" data-field="price" bindinput="onSpotInput" />
+            <button class="btn-primary form-btn" bindtap="addSpot" data-venue="{{item.id}}" data-pond="{{pond.id}}">保存钓位</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{venues.length === 0}}"><view class="empty">暂无钓场，请先新增钓场</view></view>
+</view>

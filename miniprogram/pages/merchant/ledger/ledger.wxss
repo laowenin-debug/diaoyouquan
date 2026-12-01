@@ -1,0 +1,12 @@
+.page { padding-bottom: 40rpx; }
+.stat-card .stat-row { display: flex; justify-content: space-between; margin: 16rpx 0; text-align: center; }
+.stat-num { font-size: 32rpx; font-weight: bold; }
+.stat-num.green { color: #2E7D32; }
+.stat-num.red { color: #E64340; }
+.record-row { margin-bottom: 12rpx; }
+.row-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
+.amount { font-size: 32rpx; font-weight: bold; }
+.amount.green { color: #2E7D32; }
+.amount.red { color: #E64340; }
+.price { font-size: 32rpx; font-weight: bold; color: #0F5F5C; }
+.tip { margin-top: 8rpx; }

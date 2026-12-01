@@ -1,0 +1,60 @@
+<view wx:if="{{club}}">
+  <view class="card club-head">
+    <view>
+      <view class="club-name">{{club.name}}</view>
+      <view class="text-secondary">会长：{{club.leader}} · {{club.memberCount}}人</view>
+    </view>
+    <view class="badge {{club.status === '已通过' ? 'badge-pass' : 'badge-pending'}}">{{club.status}}</view>
+  </view>
+
+  <view class="section-title">申请赛事组织权限</view>
+  <view class="card">
+    <view wx:if="{{club.status === '已通过'}}">
+      <view class="perm-ok">✅ 已获得赛事组织权限</view>
+      <view class="text-secondary">俱乐部已通过平台审核，可以组织和发布比赛活动。</view>
+    </view>
+    <view wx:else>
+      <view class="perm-wait">⏳ 待平台审核</view>
+      <view class="text-secondary">俱乐部尚未通过平台审核，暂未获得赛事组织权限。</view>
+      <button class="btn-mini" bindtap="onApplyPermission" wx:if="{{!permissionApplied}}">提交申请</button>
+      <button class="btn-mini" disabled wx:else>已提交申请</button>
+    </view>
+  </view>
+
+  <view class="section-title">成员管理（{{club.members.length}}）</view>
+  <view class="card">
+    <view wx:for="{{club.members}}" wx:key="id" class="member-row">
+      <view class="avatar-block member-avatar">🎣</view>
+      <view class="member-main">
+        <view class="member-name">{{item.name}}</view>
+        <view class="text-secondary">{{item.role}}</view>
+      </view>
+      <button class="btn-mini danger" data-id="{{item.id}}" bindtap="onRemoveMember" wx:if="{{item.id !== club.leaderId}}">移除</button>
+      <view class="tag" wx:else>会长</view>
+    </view>
+  </view>
+
+  <view class="section-title">活动管理</view>
+  <view class="card" wx:if="{{club.events.length}}">
+    <view wx:for="{{club.events}}" wx:key="name" class="event-row" data-type="{{item.type}}" bindtap="onEventTap">
+      <view>
+        <view class="event-name">{{item.name}}</view>
+        <view class="text-secondary">{{item.date}} · {{item.type}}</view>
+      </view>
+      <text class="link-text">›</text>
+    </view>
+  </view>
+  <view class="card empty-card" wx:else>
+    <text class="text-secondary">暂无活动，点击下方按钮发布第一场活动</text>
+  </view>
+
+  <view class="card note-card">
+    <text class="text-secondary">📌 只有已通过平台审核的俱乐部才能发布活动。</text>
+  </view>
+
+  <view class="bottom-bar">
+    <button class="btn-primary" bindtap="onPublishActivity">＋ 发布活动</button>
+    <button class="btn-ghost" bindtap="goDetail">查看俱乐部主页</button>
+  </view>
+</view>
+<view wx:else class="empty">未找到该俱乐部</view>

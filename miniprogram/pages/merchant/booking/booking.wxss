@@ -1,0 +1,7 @@
+.page { padding-bottom: 40rpx; }
+.filter-bar { padding: 20rpx 20rpx 0; }
+.order-card { margin-bottom: 16rpx; }
+.row-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
+.price-line { margin-top: 12rpx; }
+.price { font-size: 36rpx; font-weight: bold; color: #0F5F5C; }
+.tip { margin-top: 8rpx; }

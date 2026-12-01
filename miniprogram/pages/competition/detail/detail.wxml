@@ -1,0 +1,78 @@
+<view wx:if="{{comp}}">
+  <view class="card head-card">
+    <view class="comp-head">
+      <text class="comp-name">{{comp.name}}</text>
+      <text class="tag {{comp.type === '比赛' ? '' : 'tag-amber'}}">{{comp.type}}</text>
+    </view>
+    <view class="meta text-secondary">📍 {{comp.venueName}} · {{comp.pondName}}</view>
+    <view class="meta text-secondary">📅 {{comp.date}} {{comp.weekday}} {{comp.time}}</view>
+    <view class="meta text-secondary">💰 报名费：{{comp.fee === 0 ? '免费' : '¥' + comp.fee + '/人'}}</view>
+    <view class="meta text-secondary" wx:if="{{comp.rule}}">⚖️ 计分规则：{{comp.rule}}</view>
+    <view class="meta">🏆 奖品：{{comp.prize}}</view>
+    <view class="meta"><text class="tag">{{comp.status}}</text></view>
+    <view class="progress"><view class="progress-fill" style="width: {{comp.capacity > 0 ? (comp.registered / comp.capacity * 100) : 0}}%"></view></view>
+    <view class="meta text-secondary">已报名 {{comp.registered}}/{{comp.capacity}} 人</view>
+  </view>
+
+  <view class="section-title">活动介绍</view>
+  <view class="card"><text>{{comp.desc}}</text></view>
+
+  <view class="section-title">比赛规则</view>
+  <view class="card">
+    <view wx:if="{{comp.rules.length === 0}}" class="text-secondary">本活动无附加规则说明</view>
+    <view wx:for="{{comp.rules}}" wx:key="*this" class="rule-item">• {{item}}</view>
+  </view>
+
+  <view class="section-title">活动流程</view>
+  <view class="card">
+    <view wx:if="{{comp.schedule.length === 0}}" class="text-secondary">暂无流程安排</view>
+    <view wx:for="{{comp.schedule}}" wx:key="time" class="form-row">
+      <text class="time-col">{{item.time}}</text>
+      <text>{{item.item}}</text>
+    </view>
+  </view>
+
+  <view class="section-title">奖项设置</view>
+  <view class="card">
+    <view wx:if="{{comp.prizes.length === 0}}" class="text-secondary">暂无奖项设置</view>
+    <view wx:for="{{comp.prizes}}" wx:key="rank" class="form-row">
+      <text class="rank-col">{{item.rank}}</text>
+      <text>{{item.prize}}</text>
+    </view>
+  </view>
+
+  <view class="section-title" wx:if="{{grouped.length}}">分组抽签结果</view>
+  <view class="card" wx:if="{{grouped.length}}">
+    <view wx:for="{{grouped}}" wx:key="group" class="group-block">
+      <text class="group-name">{{item.group}}</text>
+      <view wx:if="{{item.members.length === 0}}" class="text-secondary">暂无选手</view>
+      <view wx:for="{{item.members}}" wx:key="id" class="member-row">
+        <text>{{item.no}}号 {{item.name}}</text>
+        <text class="text-secondary">{{item.checkedIn ? '✅ 已签到' : '未签到'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-title">我要申诉</view>
+  <view class="card">
+    <textarea class="appeal-input" placeholder="请描述申诉内容，例如称重有误、分组有误等" value="{{appealText}}" bindinput="onAppealInput"></textarea>
+    <button class="btn-mini" bindtap="onSubmitAppeal">提交申诉</button>
+    <view wx:if="{{comp.appeals.length}}" class="appeal-list">
+      <view wx:for="{{comp.appeals}}" wx:key="id" class="appeal-row">
+        <text>{{item.reason}}</text>
+        <text class="tag {{item.status === '已处理' ? '' : 'tag-amber'}}">{{item.status}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <button class="btn-primary flex-btn" bindtap="goScore">⚖️ 裁判工作台</button>
+    <button class="btn-amber flex-btn" bindtap="goRanking">🏆 排行榜</button>
+  </view>
+  <view class="signup-bar">
+    <button wx:if="{{canSignup}}" class="btn-primary form-btn" bindtap="onSignup">立即报名（¥{{comp.fee}}）</button>
+    <button wx:if="{{hasSigned}}" class="btn-primary form-btn" disabled>已报名</button>
+    <button wx:if="{{!canSignup && !hasSigned}}" class="btn-primary form-btn" disabled>{{comp.status === '报名中' ? '名额已满' : '已截止报名'}}</button>
+  </view>
+</view>
+<view wx:else class="empty">未找到该活动</view>

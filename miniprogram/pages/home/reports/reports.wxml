@@ -1,0 +1,22 @@
+<view class="filter-row">
+  <text wx:for="{{fishTypes}}" wx:key="index" class="chip {{fish === item ? 'chip-active' : ''}}" bindtap="onFishTap" data-fish="{{item}}">{{item}}</text>
+</view>
+
+<view class="card report-card" wx:for="{{list}}" wx:key="id">
+  <view class="report-top">
+    <view class="report-fish">🐟 {{item.fish}} {{item.weight}}</view>
+    <text class="tag">{{item.method}}</text>
+  </view>
+  <view class="report-spot" bindtap="goSpot" data-id="{{item.spotId}}">📍 {{item.spotName}} ›</view>
+  <view class="text-secondary">{{item.user}} · {{item.date}}</view>
+  <view class="report-detail">
+    <text>饵料：{{item.bait}}</text>
+    <text>水深：{{item.depth}}</text>
+  </view>
+</view>
+<view class="empty" wx:if="{{!list.length}}">暂无该鱼种的鱼情</view>
+
+<view class="bottom-bar">
+  <view class="btn-primary" bindtap="goPublish">＋ 发布鱼情</view>
+</view>
+<view style="height: 140rpx;"></view>

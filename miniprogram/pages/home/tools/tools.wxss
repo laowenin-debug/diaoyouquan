@@ -1,0 +1,105 @@
+.chip-row {
+  padding: 4rpx 20rpx;
+  white-space: nowrap;
+}
+
+.weather-row {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #F0F3F3;
+  font-size: 26rpx;
+}
+
+.weather-row:last-child {
+  border-bottom: none;
+}
+
+.w-date {
+  width: 170rpx;
+}
+
+.w-cond {
+  width: 130rpx;
+}
+
+.w-temp {
+  width: 130rpx;
+  font-weight: bold;
+}
+
+.w-wind {
+  flex: 1;
+  color: #6B7A7A;
+}
+
+.w-index.good {
+  color: #0F5F5C;
+  font-weight: bold;
+}
+
+.w-index.bad {
+  color: #C07F16;
+}
+
+.tide-date {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.tide-row {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0;
+  font-size: 26rpx;
+}
+
+.tide-type {
+  width: 80rpx;
+  font-weight: bold;
+}
+
+.tide-type.up {
+  color: #0F5F5C;
+}
+
+.tide-type.down {
+  color: #C07F16;
+}
+
+.tide-time {
+  width: 100rpx;
+}
+
+.tide-bar {
+  flex: 1;
+  height: 16rpx;
+  background: #E6F2F1;
+  border-radius: 8rpx;
+  margin: 0 16rpx;
+  overflow: hidden;
+}
+
+.tide-fill {
+  height: 100%;
+  background: #0F5F5C;
+  border-radius: 8rpx;
+}
+
+.tide-height {
+  width: 70rpx;
+  text-align: right;
+}
+
+.best-day {
+  font-size: 28rpx;
+  line-height: 2;
+  color: #0F5F5C;
+  font-weight: bold;
+}
+
+.best-time {
+  font-size: 28rpx;
+  line-height: 2;
+}

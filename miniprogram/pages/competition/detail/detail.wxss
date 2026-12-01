@@ -1,0 +1,119 @@
+.head-card {
+  padding: 28rpx;
+}
+
+.comp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.comp-name {
+  font-size: 34rpx;
+  font-weight: bold;
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.meta {
+  margin-top: 12rpx;
+}
+
+.progress {
+  height: 10rpx;
+  background: #E3E8E8;
+  border-radius: 10rpx;
+  margin-top: 20rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #0F5F5C;
+  border-radius: 10rpx;
+}
+
+.rule-item {
+  padding: 8rpx 0;
+}
+
+.time-col {
+  width: 120rpx;
+  color: #0F5F5C;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.rank-col {
+  width: 120rpx;
+  color: #C07F16;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.group-block {
+  padding: 12rpx 0;
+  border-bottom: 2rpx solid #F4F6F5;
+}
+
+.group-block:last-child {
+  border-bottom: none;
+}
+
+.group-name {
+  font-weight: bold;
+  color: #0F5F5C;
+  font-size: 30rpx;
+}
+
+.member-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8rpx 0 8rpx 16rpx;
+}
+
+.appeal-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: #F4F6F5;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  height: 160rpx;
+  font-size: 28rpx;
+  margin-bottom: 16rpx;
+}
+
+.appeal-list {
+  margin-top: 20rpx;
+}
+
+.appeal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12rpx 0;
+  border-top: 2rpx solid #F4F6F5;
+}
+
+.appeal-row text:first-child {
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.bottom-bar {
+  display: flex;
+  padding: 0 20rpx;
+  margin-top: 8rpx;
+}
+
+.flex-btn {
+  flex: 1;
+}
+
+.flex-btn + .flex-btn {
+  margin-left: 16rpx;
+}
+
+.signup-bar {
+  padding: 20rpx 20rpx 40rpx;
+}

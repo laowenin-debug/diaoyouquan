@@ -1,0 +1,111 @@
+.profile-page {
+  padding-bottom: 40rpx;
+}
+
+.header-card {
+  display: flex;
+  align-items: center;
+}
+
+.header-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  font-size: 56rpx;
+  margin-right: 28rpx;
+}
+
+.header-info {
+  flex: 1;
+}
+
+.header-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.motto {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #6B7A7A;
+}
+
+.stats-row {
+  display: flex;
+}
+
+.stat-item {
+  flex: 1;
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #0F5F5C;
+}
+
+.chip-row {
+  margin-bottom: 12rpx;
+}
+
+.menu-card {
+  padding-top: 8rpx;
+  padding-bottom: 8rpx;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 8rpx;
+  border-bottom: 2rpx solid #F0F3F3;
+}
+
+.menu-row:last-child {
+  border-bottom: none;
+}
+
+.menu-icon {
+  font-size: 36rpx;
+  margin-right: 20rpx;
+}
+
+.menu-text {
+  flex: 1;
+  font-size: 30rpx;
+}
+
+.menu-arrow {
+  color: #B8C4C4;
+  font-size: 32rpx;
+}
+
+.my-posts {
+  border-bottom: 2rpx solid #F0F3F3;
+  padding: 8rpx 0 16rpx;
+}
+
+.my-post-item {
+  background: #F4F6F5;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 12rpx 0;
+}
+
+.my-post-text {
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.my-post-meta {
+  margin-top: 8rpx;
+}
+
+.my-post-del {
+  margin-top: 12rpx;
+}
+
+.foot-tip {
+  text-align: center;
+  padding: 20rpx 0 40rpx;
+}

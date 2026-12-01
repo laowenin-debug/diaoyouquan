@@ -1,0 +1,68 @@
+<view wx:if="{{comp}}">
+  <view class="card head-card">
+    <text class="comp-name">{{comp.name}}</text>
+    <view class="meta text-secondary">{{comp.date}} {{comp.weekday}} · {{comp.venueName}}</view>
+    <view class="meta">
+      <text class="tag">{{comp.status}}</text>
+      <text wx:if="{{comp.rule}}" class="text-secondary">计分：{{comp.rule}}</text>
+      <text wx:if="{{!comp.rule}}" class="text-secondary">本活动不设排名</text>
+    </view>
+    <view wx:if="{{locked}}" class="lock-badge">🔒 成绩已锁定</view>
+  </view>
+
+  <view class="section-title">成绩排名</view>
+  <view wx:if="{{!grouped}}" class="card">
+    <view wx:if="{{!ranking.length}}" class="text-secondary">暂无成绩，裁判录入成绩后这里会显示排名</view>
+    <view wx:for="{{ranking}}" wx:key="entryId" class="rank-row">
+      <text class="rank-num {{item.rank <= 3 ? 'rank-top' : ''}}">{{item.rank}}</text>
+      <view class="rank-info">
+        <text class="row-name">{{item.no}}号 {{item.name}}</text>
+        <text class="text-secondary">总重 {{item.weight}}kg · {{item.count}}尾 · 单尾{{item.maxSingle}}kg</text>
+        <text class="text-secondary">由{{item.by}}录入 {{item.time}}</text>
+      </view>
+      <text class="rank-medal" wx:if="{{item.rank === 1}}">🥇</text>
+      <text class="rank-medal" wx:if="{{item.rank === 2}}">🥈</text>
+      <text class="rank-medal" wx:if="{{item.rank === 3}}">🥉</text>
+    </view>
+  </view>
+  <view wx:if="{{grouped}}" class="card">
+    <view wx:if="{{!groupRows.length}}" class="text-secondary">暂无成绩，裁判录入成绩后这里会显示分组排名</view>
+    <view wx:for="{{groupRows}}" wx:key="group" class="group-block">
+      <text class="group-name">{{item.group}}</text>
+      <view wx:for="{{item.rows}}" wx:key="entryId" class="rank-row">
+        <text class="rank-num {{item.rank <= 3 ? 'rank-top' : ''}}">{{item.rank}}</text>
+        <view class="rank-info">
+          <text class="row-name">{{item.no}}号 {{item.name}}</text>
+          <text class="text-secondary">总重 {{item.weight}}kg · {{item.count}}尾 · 单尾{{item.maxSingle}}kg</text>
+        </view>
+        <text class="rank-medal" wx:if="{{item.rank === 1}}">🥇</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-title">申诉</view>
+  <view class="card">
+    <view wx:if="{{!comp.appeals.length}}" class="text-secondary">暂无申诉记录</view>
+    <view wx:for="{{comp.appeals}}" wx:key="id" class="appeal-row">
+      <text>{{item.reason}}</text>
+      <text class="tag {{item.status === '已处理' ? '' : 'tag-amber'}}">{{item.status}}</text>
+    </view>
+    <view class="appeal-form">
+      <view class="form-row">
+        <text class="form-label">申诉选手</text>
+        <picker mode="selector" range="{{entryNames}}" value="{{appealEntryIndex}}" bindchange="onAppealEntryChange">
+          <view class="picker-text">{{entryNames[appealEntryIndex] || '暂无选手'}} ▾</view>
+        </picker>
+      </view>
+      <textarea class="appeal-input" placeholder="请填写申诉理由" value="{{appealReason}}" bindinput="onAppealReasonInput"></textarea>
+      <button class="btn-mini" bindtap="onSubmitAppeal">提交申诉</button>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <button wx:if="{{canLock}}" class="btn-primary form-btn" bindtap="onLock">🔒 锁定成绩</button>
+    <view wx:if="{{locked}}" class="tip text-secondary">成绩已锁定，裁判工作台不可再修改成绩，赛事档案已生成。</view>
+    <button class="btn-amber form-btn" bindtap="goArchive">📁 查看赛事档案</button>
+  </view>
+</view>
+<view wx:else class="empty">未找到该比赛</view>

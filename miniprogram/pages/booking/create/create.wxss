@@ -1,0 +1,68 @@
+.page {
+  background: #F4F6F5;
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+}
+
+.picker-box {
+  background: #F4F6F5;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  color: #1F2A2A;
+}
+
+.mode-row {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.spot-chip {
+  display: inline-block;
+  padding: 14rpx 28rpx;
+  border-radius: 32rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #E3E8E8;
+  color: #1F2A2A;
+  font-size: 28rpx;
+  margin: 0 16rpx 16rpx 0;
+}
+
+.spot-chip-active {
+  background: #0F5F5C;
+  border-color: #0F5F5C;
+  color: #FFFFFF;
+}
+
+.owner-tip {
+  background: #FDF3E0;
+  color: #8A5A0B;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.price-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #0F5F5C;
+  margin-top: 8rpx;
+}
+
+.price-note {
+  text-align: right;
+  line-height: 1.6;
+  max-width: 320rpx;
+}
+
+.btn-wrap {
+  padding: 0 20rpx;
+}

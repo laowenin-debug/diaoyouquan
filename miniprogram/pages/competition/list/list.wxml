@@ -1,0 +1,33 @@
+<view class="top-bar">
+  <button class="btn-primary create-btn" bindtap="goCreate">＋ 发布活动/比赛</button>
+  <button class="btn-mini amber" bindtap="goArchive">📁 赛事档案</button>
+</view>
+
+<view class="chip-row">
+  <view wx:for="{{types}}" wx:key="*this" class="chip {{typeFilter === item ? 'chip-active' : ''}}" data-type="{{item}}" bindtap="onTypeTap">{{item}}</view>
+</view>
+
+<view class="tab-row">
+  <view wx:for="{{statuses}}" wx:key="*this" class="tab {{statusTab === item ? 'tab-active' : ''}}" data-status="{{item}}" bindtap="onStatusTap">{{item}}</view>
+</view>
+
+<view wx:if="{{filtered.length === 0}}" class="empty">暂无相关活动，换个筛选试试</view>
+
+<view wx:for="{{filtered}}" wx:key="id" class="card comp-card" data-id="{{item.id}}" bindtap="goDetail">
+  <view class="comp-head">
+    <text class="comp-name">{{item.name}}</text>
+    <text class="tag {{item.type === '比赛' ? '' : 'tag-amber'}}">{{item.type}}</text>
+  </view>
+  <view class="comp-meta text-secondary">📍 {{item.venueName}} · {{item.pondName}}</view>
+  <view class="comp-meta text-secondary">📅 {{item.date}} {{item.weekday}} {{item.time}}</view>
+  <view class="comp-foot">
+    <text class="fee {{item.fee === 0 ? 'free' : ''}}">{{item.fee === 0 ? '免费' : '¥' + item.fee + '/人'}}</text>
+    <text class="prize">🏆 {{item.prize}}</text>
+    <text class="count text-secondary">已报 {{item.registered}}/{{item.capacity}} 人</text>
+  </view>
+  <view class="progress"><view class="progress-fill" style="width: {{item.capacity > 0 ? (item.registered / item.capacity * 100) : 0}}%"></view></view>
+  <view class="status-line">
+    <text class="tag {{item.status === '已结束' ? 'tag-amber' : ''}}">{{item.status}}</text>
+    <text wx:if="{{item.rule}}" class="text-secondary">计分：{{item.rule}}</text>
+  </view>
+</view>

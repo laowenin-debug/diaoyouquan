@@ -1,0 +1,19 @@
+.page { padding-bottom: 40rpx; }
+.welcome-title { font-size: 36rpx; font-weight: bold; margin-bottom: 8rpx; }
+.stat-grid { display: flex; flex-wrap: wrap; padding: 0 10rpx; }
+.stat-grid .stat { width: 30%; margin: 10rpx; padding: 24rpx 12rpx; text-align: center; box-sizing: border-box; }
+.stat-num { font-size: 36rpx; font-weight: bold; color: #0F5F5C; }
+.stat-num.amber { color: #F2A541; }
+.stat-num.red { color: #E64340; }
+.stat-label { font-size: 24rpx; color: #6B7A7A; margin-top: 8rpx; }
+.month-card .month-row { display: flex; justify-content: space-between; margin: 20rpx 0; text-align: center; }
+.month-num { font-size: 34rpx; font-weight: bold; }
+.month-num.green { color: #2E7D32; }
+.month-num.red { color: #E64340; }
+.grid { display: flex; flex-wrap: wrap; padding: 0 10rpx; }
+.tool { width: 29%; margin: 10rpx; padding: 28rpx 8rpx; text-align: center; box-sizing: border-box; }
+.tool-icon { font-size: 52rpx; }
+.tool-label { font-size: 26rpx; margin-top: 10rpx; }
+.order-row { margin-bottom: 16rpx; }
+.row-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
+.more-wrap { text-align: center; padding-bottom: 20rpx; }

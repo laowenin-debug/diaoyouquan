@@ -1,0 +1,90 @@
+.page {
+  background: #F4F6F5;
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+}
+
+.status-card {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.status-emoji {
+  font-size: 64rpx;
+}
+
+.status-text {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #0F5F5C;
+}
+
+.order-price {
+  margin-left: auto;
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #0F5F5C;
+}
+
+.info-row {
+  display: flex;
+  padding: 14rpx 0;
+  border-bottom: 2rpx solid #F0F3F3;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  width: 160rpx;
+  color: #6B7A7A;
+  flex-shrink: 0;
+}
+
+.info-value {
+  flex: 1;
+  color: #1F2A2A;
+}
+
+.code-card {
+  text-align: center;
+}
+
+.code {
+  font-size: 64rpx;
+  font-weight: bold;
+  letter-spacing: 6rpx;
+  color: #0F5F5C;
+  margin: 16rpx 0;
+}
+
+.code-note {
+  font-size: 28rpx;
+  color: #0F5F5C;
+  background: #E6F2F1;
+  border-radius: 12rpx;
+  padding: 16rpx;
+}
+
+.code-note.muted {
+  background: #F4F6F5;
+  color: #6B7A7A;
+}
+
+.pay-tip {
+  line-height: 1.7;
+  margin-bottom: 20rpx;
+}
+
+.btn-wrap {
+  padding: 0 20rpx;
+}
+
+.btn-block {
+  width: 100%;
+  margin-top: 16rpx;
+  line-height: 72rpx;
+  font-size: 30rpx;
+}

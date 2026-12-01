@@ -1,0 +1,100 @@
+.top-bar {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 20rpx 0;
+}
+
+.create-btn {
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.chip-row {
+  padding: 20rpx 20rpx 0;
+}
+
+.tab-row {
+  display: flex;
+  padding: 8rpx 20rpx 0;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  color: #6B7A7A;
+  font-size: 28rpx;
+  border-bottom: 4rpx solid transparent;
+}
+
+.tab-active {
+  color: #0F5F5C;
+  font-weight: bold;
+  border-bottom-color: #0F5F5C;
+}
+
+.comp-card {
+  padding: 28rpx;
+}
+
+.comp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.comp-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.comp-meta {
+  margin-top: 10rpx;
+}
+
+.comp-foot {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.fee {
+  color: #0F5F5C;
+  font-weight: bold;
+  font-size: 30rpx;
+  margin-right: 16rpx;
+}
+
+.fee.free {
+  color: #F2A541;
+}
+
+.prize {
+  flex: 1;
+  font-size: 26rpx;
+  color: #1F2A2A;
+}
+
+.count {
+  font-size: 26rpx;
+}
+
+.progress {
+  height: 10rpx;
+  background: #E3E8E8;
+  border-radius: 10rpx;
+  margin-top: 16rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #0F5F5C;
+  border-radius: 10rpx;
+}
+
+.status-line {
+  margin-top: 16rpx;
+}

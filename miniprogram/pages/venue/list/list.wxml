@@ -1,0 +1,55 @@
+<view class="search-bar">
+  <view class="search-row">
+    <input class="search-input" value="{{searchKeyword}}" placeholder="搜索钓场名称或城市" bindinput="onSearchInput" />
+    <text wx:if="{{searchKeyword}}" class="clear-btn" bindtap="onClearSearch">✕</text>
+  </view>
+</view>
+
+<view class="filter-block">
+  <view class="filter-label">城市</view>
+  <view class="chip-row">
+    <text wx:for="{{cities}}" wx:key="*this" class="chip {{cityFilter === item ? 'chip-active' : ''}}" data-city="{{item}}" bindtap="onCityTap">{{item}}</text>
+  </view>
+  <view class="filter-label">类型</view>
+  <view class="chip-row">
+    <text wx:for="{{types}}" wx:key="*this" class="chip {{typeFilter === item ? 'chip-active' : ''}}" data-type="{{item}}" bindtap="onTypeTap">{{item}}</text>
+  </view>
+  <view class="filter-label">目标鱼种</view>
+  <view class="chip-row">
+    <text wx:for="{{fishes}}" wx:key="*this" class="chip {{fishFilter === item ? 'chip-active' : ''}}" data-fish="{{item}}" bindtap="onFishTap">{{item}}</text>
+  </view>
+  <view class="sort-row">
+    <text class="text-secondary">共 {{filteredVenues.length}} 家钓场</text>
+    <picker mode="selector" range="{{sortOptions}}" value="{{sortIndex}}" bindchange="onSortChange">
+      <view class="sort-picker">排序：{{sortOptions[sortIndex]}} ▾</view>
+    </picker>
+  </view>
+</view>
+
+<view wx:for="{{filteredVenues}}" wx:key="id" class="card venue-card" data-id="{{item.id}}" bindtap="goDetail">
+  <view class="venue-top">
+    <view class="venue-emoji" style="background:{{item.color}}">{{item.emoji}}</view>
+    <view class="venue-main">
+      <view class="venue-name">{{item.name}}</view>
+      <view class="venue-tags">
+        <text class="tag">{{item.city}}</text>
+        <text class="tag tag-amber">{{item.type}}</text>
+        <text class="rating">★ {{item.rating}}</text>
+      </view>
+    </view>
+    <view class="venue-price"><text class="price-num">¥{{item.price}}</text><text class="text-secondary">/天</text></view>
+  </view>
+  <view class="venue-address text-secondary">📍 {{item.address}}</view>
+  <view class="venue-fish">
+    <text wx:for="{{item.fish}}" wx:key="*this" class="tag">{{item}}</text>
+  </view>
+  <view class="venue-meta text-secondary">{{item.pondCount}} 个鱼塘 · {{item.spotCount}} 个钓位 · 空闲 {{item.freeCount}} 个</view>
+</view>
+
+<view wx:if="{{filteredVenues.length === 0}}" class="empty">没有符合条件的钓场，换个筛选试试</view>
+
+<view class="card apply-banner" bindtap="goApply">
+  <view class="row-name">🏪 我是塘主</view>
+  <view class="text-secondary apply-banner-text">申请入驻钓友圈，免费开通商户工作台，管理钓场、预约、会员、放鱼和账本。</view>
+  <view class="btn-primary apply-banner-btn">申请成为塘主 ›</view>
+</view>

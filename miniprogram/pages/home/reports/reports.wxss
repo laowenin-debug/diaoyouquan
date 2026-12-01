@@ -1,0 +1,43 @@
+.filter-row {
+  padding: 16rpx 20rpx 0;
+}
+
+.report-card {
+  margin: 0 20rpx 16rpx;
+}
+
+.report-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.report-fish {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.report-spot {
+  color: #0F5F5C;
+  font-size: 28rpx;
+  margin-bottom: 6rpx;
+}
+
+.report-detail {
+  display: flex;
+  gap: 28rpx;
+  color: #6B7A7A;
+  font-size: 26rpx;
+  margin-top: 10rpx;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #FFFFFF;
+  padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -2rpx 12rpx rgba(31, 42, 42, 0.08);
+}

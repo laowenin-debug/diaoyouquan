@@ -1,0 +1,118 @@
+.friends-page {
+  padding-bottom: 40rpx;
+}
+
+.request-item {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #F0F3F3;
+}
+
+.request-item:last-child {
+  border-bottom: none;
+}
+
+.req-avatar {
+  width: 88rpx;
+  height: 88rpx;
+  font-size: 40rpx;
+  margin-right: 20rpx;
+}
+
+.req-info {
+  flex: 1;
+}
+
+.req-reject {
+  margin-left: 12rpx;
+}
+
+.add-input {
+  flex: 1;
+  margin-bottom: 0;
+  margin-right: 16rpx;
+}
+
+.add-btn {
+  flex-shrink: 0;
+}
+
+.sent-item {
+  margin-top: 12rpx;
+}
+
+.friend-card {
+  padding-top: 8rpx;
+  padding-bottom: 8rpx;
+}
+
+.friend-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 8rpx;
+  border-bottom: 2rpx solid #F0F3F3;
+}
+
+.friend-item:last-child {
+  border-bottom: none;
+}
+
+.avatar-wrap {
+  position: relative;
+  margin-right: 20rpx;
+}
+
+.friend-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  font-size: 44rpx;
+}
+
+.online-dot {
+  position: absolute;
+  right: 0;
+  bottom: 4rpx;
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 50%;
+  border: 3rpx solid #FFFFFF;
+}
+
+.online-dot.online {
+  background: #27AE60;
+}
+
+.online-dot.offline {
+  background: #B8C4C4;
+}
+
+.friend-info {
+  flex: 1;
+}
+
+.last-msg {
+  margin-top: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 420rpx;
+}
+
+.unread-badge {
+  background: #E64340;
+  color: #FFFFFF;
+  font-size: 22rpx;
+  min-width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  text-align: center;
+  border-radius: 18rpx;
+  padding: 0 8rpx;
+  margin-right: 12rpx;
+}
+
+.menu-arrow {
+  color: #B8C4C4;
+  font-size: 32rpx;
+}

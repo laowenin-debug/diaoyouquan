@@ -1,0 +1,44 @@
+<view class="page">
+  <view class="card note-card">
+    <text>🏆 比赛期间对应鱼塘/钓位自动锁定（演示说明）。</text>
+  </view>
+
+  <view class="card">
+    <button class="btn-primary form-btn" bindtap="goCreate">发布新活动 / 比赛</button>
+  </view>
+
+  <view class="chip-row">
+    <text
+      class="chip {{activeFilter === item ? 'chip-active' : ''}}"
+      wx:for="{{filters}}"
+      wx:key="*this"
+      data-filter="{{item}}"
+      bindtap="setFilter"
+    >{{item}}</text>
+  </view>
+
+  <view class="card" wx:for="{{filtered}}" wx:for-item="comp" wx:for-index="ci" wx:key="id" data-id="{{comp.id}}" bindtap="goDetail">
+    <view class="form-row">
+      <text class="row-name">{{comp.name}}</text>
+      <text class="tag">{{comp.status}}</text>
+    </view>
+    <view class="text-secondary">{{comp.type}} · {{comp.venueName}} · {{comp.pondName}}</view>
+    <view class="text-secondary">{{comp.date}} · 报名费 ¥{{comp.fee}} · {{comp.registered}}/{{comp.capacity}} 人</view>
+    <view class="btn-line">
+      <button class="btn-mini" data-id="{{comp.id}}" catchtap="toggleEntries">{{expandedId === comp.id ? '收起报名名单' : '报名名单管理'}}</button>
+    </view>
+    <view class="entries" wx:if="{{expandedId === comp.id}}">
+      <view class="entry-row" wx:for="{{comp.entries}}" wx:for-item="en" wx:key="id">
+        <text class="entry-no">{{en.no}}号</text>
+        <view class="entry-info">
+          <text>{{en.name}}</text>
+          <text class="text-secondary">{{en.phone}}{{en.group ? ' · ' + en.group : ''}}</text>
+        </view>
+        <text class="tag {{en.checkedIn ? '' : 'tag-amber'}}">{{en.checkedIn ? '已签到' : '未签到'}}</text>
+        <button class="btn-mini amber" catchtap="confirmEntry">审核</button>
+      </view>
+      <view class="empty" wx:if="{{!comp.entries.length}}">暂无报名</view>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!filtered.length}}">该状态下暂无活动</view>
+</view>

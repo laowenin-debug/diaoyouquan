@@ -1,0 +1,43 @@
+<view class="page">
+  <view class="card welcome">
+    <view class="welcome-title">🏞️ 经营驾驶舱</view>
+    <view class="text-secondary">今天 {{today}} · 名下 {{venueCount}} 个钓场 · {{customerCount}} 位会员客户</view>
+  </view>
+
+  <view class="stat-grid">
+    <view class="stat card"><view class="stat-num">{{todayBookings}}</view><view class="stat-label">今日预约</view></view>
+    <view class="stat card"><view class="stat-num">{{freeSpots}}</view><view class="stat-label">空余钓位</view></view>
+    <view class="stat card"><view class="stat-num amber">¥{{todayIncome}}</view><view class="stat-label">今日收入</view></view>
+    <view class="stat card"><view class="stat-num">{{notArrived}}</view><view class="stat-label">未到场客户</view></view>
+    <view class="stat card"><view class="stat-num red">{{pendingOrders}}</view><view class="stat-label">待处理订单</view></view>
+    <view class="stat card"><view class="stat-num">{{todayStockingCount}}条 / {{todayStockingWeight}}斤</view><view class="stat-label">今日放鱼</view></view>
+  </view>
+
+  <view class="card month-card">
+    <view class="row-name">本月经营（2026年11月）</view>
+    <view class="month-row">
+      <view><view class="month-num green">¥{{monthIncome}}</view><view class="text-secondary">本月收入</view></view>
+      <view><view class="month-num red">¥{{monthExpense}}</view><view class="text-secondary">本月支出</view></view>
+      <view><view class="month-num">¥{{monthBalance}}</view><view class="text-secondary">本月结余</view></view>
+    </view>
+    <button class="btn-primary form-btn" bindtap="goReport">查看经营报表</button>
+  </view>
+
+  <view class="section-title">管理工具</view>
+  <view class="grid">
+    <view class="tool card" wx:for="{{tools}}" wx:key="label" bindtap="goTool" data-url="{{item.url}}">
+      <view class="tool-icon">{{item.icon}}</view>
+      <view class="tool-label">{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="section-title">今日预约</view>
+  <view class="card" wx:if="{{todayBookingList.length === 0}}">
+    <view class="empty">今天暂无预约</view>
+  </view>
+  <view class="card order-row" wx:for="{{todayBookingList}}" wx:key="id" bindtap="goBookingDetail" data-id="{{item.id}}">
+    <view class="row-line"><text class="row-name">{{item.venueName}} · {{item.pondName}} {{item.spotNo}}号位</text><text class="tag">{{item.status}}</text></view>
+    <view class="text-secondary">{{item.date}} {{item.session}} · {{item.customer}} · ¥{{item.price}}</view>
+  </view>
+  <view class="more-wrap"><button class="btn-ghost" bindtap="goBooking">查看全部预约订单 ›</button></view>
+</view>

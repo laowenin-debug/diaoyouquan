@@ -1,0 +1,75 @@
+<view class="card">
+  <view class="form-row">
+    <text class="form-label">活动名称</text>
+    <input class="form-input" placeholder="例如：周末鲫鱼挑战赛" value="{{name}}" bindinput="onNameInput" />
+  </view>
+
+  <view class="form-row">
+    <text class="form-label">活动类型</text>
+    <picker mode="selector" range="{{typeList}}" value="{{typeIndex}}" bindchange="onTypeChange">
+      <view class="picker-text">{{typeList[typeIndex]}} ▾</view>
+    </picker>
+  </view>
+
+  <view class="form-row">
+    <text class="form-label">举办钓场</text>
+    <picker mode="selector" range="{{venueNames}}" value="{{venueIndex}}" bindchange="onVenueChange">
+      <view class="picker-text">{{venueNames[venueIndex] || '请选择钓场'}} ▾</view>
+    </picker>
+  </view>
+
+  <view class="form-row">
+    <text class="form-label">鱼塘</text>
+    <picker mode="selector" range="{{pondNames}}" value="{{pondIndex}}" bindchange="onPondChange">
+      <view class="picker-text">{{pondNames[pondIndex] || '请先选择钓场'}} ▾</view>
+    </picker>
+  </view>
+
+  <view class="form-row">
+    <text class="form-label">活动日期</text>
+    <picker mode="date" value="{{date}}" bindchange="onDateChange">
+      <view class="picker-text">{{date || '请选择日期'}} ▾</view>
+    </picker>
+  </view>
+
+  <view class="form-row">
+    <text class="form-label">活动时间</text>
+    <input class="form-input" placeholder="例如：07:00-12:00" value="{{time}}" bindinput="onTimeInput" />
+  </view>
+
+  <view class="form-row">
+    <text class="form-label">报名费</text>
+    <input class="form-input" type="digit" placeholder="0 表示免费" value="{{fee}}" bindinput="onFeeInput" />
+  </view>
+
+  <view class="form-row">
+    <text class="form-label">计分规则</text>
+    <picker mode="selector" range="{{ruleList}}" value="{{ruleIndex}}" bindchange="onRuleChange" disabled="{{ruleEmpty}}">
+      <view class="picker-text">{{ruleEmpty ? '不设规则' : ruleList[ruleIndex] + ' ▾'}}</view>
+    </picker>
+  </view>
+  <view class="form-row">
+    <text class="form-label"></text>
+    <checkbox-group bindchange="onRuleEmptyChange">
+      <label><checkbox value="empty" checked="{{ruleEmpty}}" /> 放鱼活动等非比赛类型，不设计分规则</label>
+    </checkbox-group>
+  </view>
+
+  <view class="form-row">
+    <text class="form-label">名额上限</text>
+    <input class="form-input" type="number" placeholder="例如：60" value="{{capacity}}" bindinput="onCapacityInput" />
+  </view>
+
+  <view class="form-row">
+    <text class="form-label">奖品</text>
+    <input class="form-input" placeholder="例如：冠军3000元+鱼竿" value="{{prize}}" bindinput="onPrizeInput" />
+  </view>
+
+  <view class="form-row">
+    <text class="form-label">活动介绍</text>
+    <textarea class="desc-input" placeholder="介绍活动内容、鱼情、注意事项等" value="{{desc}}" bindinput="onDescInput"></textarea>
+  </view>
+
+  <button class="btn-primary form-btn" bindtap="onSubmit">发布活动</button>
+  <view class="tip text-secondary">发布后即进入报名中状态，钓友可在活动列表中报名参加。</view>
+</view>

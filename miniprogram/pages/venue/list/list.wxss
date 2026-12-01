@@ -1,0 +1,138 @@
+.search-row {
+  position: relative;
+}
+
+.search-row .search-input {
+  padding-right: 72rpx;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 28rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6B7A7A;
+  font-size: 28rpx;
+  padding: 8rpx;
+}
+
+.filter-block {
+  margin: 20rpx 20rpx 0;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(31, 42, 42, 0.06);
+  padding: 20rpx 24rpx 8rpx;
+}
+
+.filter-label {
+  font-size: 26rpx;
+  color: #6B7A7A;
+  margin: 8rpx 0 12rpx;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.sort-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 2rpx solid #F4F6F5;
+  margin-top: 12rpx;
+  padding: 16rpx 0 8rpx;
+}
+
+.sort-picker {
+  font-size: 26rpx;
+  color: #0F5F5C;
+}
+
+.venue-card {
+  padding: 28rpx 24rpx;
+}
+
+.venue-top {
+  display: flex;
+  align-items: flex-start;
+}
+
+.venue-emoji {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+  flex-shrink: 0;
+  margin-right: 20rpx;
+}
+
+.venue-main {
+  flex: 1;
+}
+
+.venue-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1F2A2A;
+}
+
+.venue-tags {
+  margin-top: 10rpx;
+}
+
+.rating {
+  color: #F2A541;
+  font-size: 26rpx;
+  font-weight: bold;
+}
+
+.venue-price {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.price-num {
+  color: #0F5F5C;
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.venue-address {
+  margin-top: 16rpx;
+}
+
+.venue-fish {
+  margin-top: 12rpx;
+}
+
+.venue-meta {
+  margin-top: 12rpx;
+  padding-top: 12rpx;
+  border-top: 2rpx solid #F4F6F5;
+}
+
+.apply-banner {
+  background: #0F5F5C;
+}
+
+.apply-banner .row-name {
+  color: #FFFFFF;
+}
+
+.apply-banner .text-secondary {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.apply-banner-text {
+  margin: 12rpx 0 20rpx;
+}
+
+.apply-banner-btn {
+  background: #F2A541;
+}

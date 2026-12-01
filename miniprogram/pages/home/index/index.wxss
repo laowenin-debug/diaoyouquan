@@ -1,0 +1,180 @@
+.head {
+  background: #0F5F5C;
+  padding: 28rpx 24rpx 20rpx;
+  color: #FFFFFF;
+}
+
+.head-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+}
+
+.city-row {
+  white-space: nowrap;
+}
+
+.city-row .chip {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border-color: transparent;
+}
+
+.city-row .chip-active {
+  background: #F2A541;
+  color: #FFFFFF;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.search-bar .search-input {
+  flex: 1;
+}
+
+.search-btn {
+  background: #0F5F5C;
+  color: #FFFFFF;
+  border-radius: 36rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  padding: 0 32rpx;
+  font-size: 28rpx;
+  flex-shrink: 0;
+}
+
+.result-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.clear {
+  color: #6B7A7A;
+  font-weight: normal;
+  font-size: 26rpx;
+}
+
+.result-item {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-top: 2rpx solid #F0F3F3;
+}
+
+.result-text {
+  flex: 1;
+}
+
+.result-title {
+  font-size: 30rpx;
+}
+
+.arrow {
+  color: #6B7A7A;
+  font-size: 36rpx;
+}
+
+.shortcut-grid {
+  display: flex;
+  margin: 20rpx;
+  gap: 16rpx;
+}
+
+.shortcut {
+  flex: 1;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(31, 42, 42, 0.06);
+  padding: 28rpx 0 22rpx;
+  text-align: center;
+  font-size: 28rpx;
+}
+
+.shortcut-icon {
+  font-size: 48rpx;
+  margin-bottom: 8rpx;
+}
+
+.weather-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.w-cond {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 6rpx;
+}
+
+.w-right {
+  text-align: right;
+}
+
+.w-index {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #0F5F5C;
+}
+
+.w-index-text {
+  color: #6B7A7A;
+  font-size: 24rpx;
+}
+
+.spot-row {
+  display: flex;
+  align-items: center;
+  margin: 0 20rpx 16rpx;
+}
+
+.spot-emoji {
+  font-size: 40rpx;
+  margin-right: 16rpx;
+}
+
+.spot-info {
+  flex: 1;
+}
+
+.spot-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 6rpx;
+}
+
+.report-row {
+  margin: 0 20rpx 16rpx;
+}
+
+.report-fish {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 6rpx;
+}
+
+.more-row {
+  text-align: center;
+  color: #0F5F5C;
+  padding: 8rpx 0 20rpx;
+  font-size: 28rpx;
+}
+
+.fab {
+  position: fixed;
+  right: 32rpx;
+  bottom: 120rpx;
+  background: #F2A541;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: bold;
+  border-radius: 48rpx;
+  padding: 20rpx 36rpx;
+  box-shadow: 0 6rpx 20rpx rgba(242, 165, 65, 0.5);
+  z-index: 10;
+}

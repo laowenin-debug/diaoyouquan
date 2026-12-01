@@ -1,0 +1,30 @@
+<view class="filter-row">
+  <text wx:for="{{waterTypes}}" wx:key="index" class="chip {{waterType === item ? 'chip-active' : ''}}" bindtap="onWaterTap" data-type="{{item}}">{{item}}</text>
+</view>
+<view class="filter-row">
+  <text wx:for="{{cities}}" wx:key="index" class="chip {{city === item ? 'chip-active' : ''}}" bindtap="onCityTap" data-city="{{item}}">{{item}}</text>
+</view>
+
+<view class="card spot-card" wx:for="{{list}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+  <view class="spot-top">
+    <view class="spot-name">📍 {{item.name}}</view>
+    <text class="tag tag-danger" wx:if="{{item.isBanned}}">禁钓区</text>
+    <text class="tag tag-amber" wx:if="{{item.isPrivate}}">私人水域</text>
+  </view>
+  <view class="spot-tags">
+    <text class="tag">{{item.waterType}}</text>
+    <text class="tag">{{item.city}}</text>
+  </view>
+  <view class="text-secondary">{{item.area}}</view>
+  <view class="spot-stats">
+    <text>📝 {{item.reports.length}}条鱼情</text>
+    <text>👍 {{item.likes}}人点赞</text>
+    <text>👀 {{item.visits}}人去过</text>
+  </view>
+</view>
+<view class="empty" wx:if="{{!list.length}}">没有符合条件的钓位，换个筛选试试</view>
+
+<view class="bottom-bar">
+  <view class="btn-primary" bindtap="goPublish">＋ 提交新钓点</view>
+</view>
+<view style="height: 140rpx;"></view>
