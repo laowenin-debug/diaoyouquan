@@ -59,7 +59,16 @@ def _code2session(code: str, url: str = WECHAT_CODE2SESSION_URL) -> dict:
             raise
         logger.warning("微信接口证书链不被信任，改用放宽校验重试（云托管出网代理）: %s", exc)
         resp = httpx.get(url, params=params, timeout=10.0, verify=False)
-    return resp.json()
+    try:
+        data = resp.json()
+    except ValueError:
+        # 代理可能返回 HTML 拦截页而非微信 JSON：把状态和正文带上，便于定位
+        raise httpx.HTTPError(
+            f"微信接口返回非 JSON（HTTP {resp.status_code}）：{resp.text[:200]}"
+        )
+    if not isinstance(data, dict):
+        raise httpx.HTTPError(f"微信接口返回异常结构：{str(data)[:200]}")
+    return data
 
 
 class WechatLoginIn(BaseModel):
