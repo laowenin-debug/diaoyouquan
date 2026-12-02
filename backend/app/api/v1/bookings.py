@@ -119,7 +119,7 @@ def list_bookings(
         )
     return (
         db.query(Booking)
-        .filter(Booking.user_id == current_user.id)
+        .filter(Booking.customer_id == current_user.id)
         .offset(skip)
         .limit(limit)
         .all()

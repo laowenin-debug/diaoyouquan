@@ -10,7 +10,7 @@
   <view class="post-text">{{post.text}}</view>
   <view class="post-images" wx:if="{{post.images && post.images.length}}">
     <block wx:for="{{post.images}}" wx:key="index">
-      <image wx:if="{{item.type === 'file'}}" class="post-img" src="{{item.value}}" mode="aspectFill"></image>
+      <image wx:if="{{item.type === 'file'}}" class="post-img" src="{{item.value}}" mode="aspectFill" data-src="{{item.value}}" catchtap="onImageTap"></image>
       <view wx:else class="post-img">{{item.value}}</view>
     </block>
   </view>

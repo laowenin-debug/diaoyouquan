@@ -1,4 +1,5 @@
 const mock = require('../../../utils/mock.js');
+const myVenues = require('../myVenues.js');
 
 const FILTERS = ['全部', '报名中', '进行中', '已结束'];
 
@@ -20,10 +21,21 @@ Page({
   },
 
   loadData() {
+    var self = this;
     var app = getApp();
     var g = (app && app.globalData) || {};
+    // 比赛按钓场归属隔离：只显示自家钓场的比赛（API 模式下 g.competitions
+    // 是全局列表，必须按 venueId 过滤；mock 兜底同理）
     var comps = (g.competitions && g.competitions.length ? g.competitions : mock.competitions).slice();
-    this.setData({ competitions: comps });
+    this.renderComps(comps, myVenues.filterMockVenues(mock.venues));
+    myVenues.loadMyVenues().then(function (venues) {
+      self.renderComps(comps, venues || []);
+    });
+  },
+
+  renderComps(comps, venues) {
+    var mine = myVenues.filterByMyVenues(comps, venues);
+    this.setData({ competitions: mine });
     this.applyFilter();
   },
 

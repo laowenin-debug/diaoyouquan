@@ -52,6 +52,16 @@ function setToken(t) {
   try { wx.setStorageSync(TOKEN_KEY, t); } catch (e) {}
 }
 
+// 退出登录：清掉 TOKEN_KEY 的存储；token 只存在 storage 里（getToken 每次现读），
+// 本文件没有另外的内存 token 副本，所以清 storage 即清内存态。
+function logout() {
+  try {
+    wx.removeStorageSync(TOKEN_KEY);
+  } catch (e) {
+    try { wx.setStorageSync(TOKEN_KEY, ''); } catch (e2) {}
+  }
+}
+
 // ---------- 双传输层：云托管优先，失败回落 VPS ----------
 // 注意：云和 VPS 是两套后端、JWT 密钥不同，token 不能混用。登录拿到的 token 只在
 // 发它的那套后端上有效；通道切换后第一次请求会 401，登录流程会重新拿对应通道的 token。
@@ -211,6 +221,8 @@ function adaptVenue(v) {
     city: v.city,
     type: v.type,
     address: v.address,
+    latitude: v.latitude == null ? null : v.latitude,
+    longitude: v.longitude == null ? null : v.longitude,
     distance: v.distance,
     price: v.price,
     fish: FISH_BY_VENUE[v.id] || [],
@@ -245,6 +257,8 @@ function adaptWildSpot(s) {
     city: s.city,
     area: s.area,
     exactLocation: s.exact_location,
+    latitude: s.latitude == null ? null : s.latitude,
+    longitude: s.longitude == null ? null : s.longitude,
     visibility: s.visibility,
     exactVisible: !!s.exact_visible,
     isBanned: !!s.is_banned,
@@ -584,6 +598,31 @@ function getDashboard(date) {
   return request('/merchant/dashboard?merchant_id=' + MERCHANT_ID + (date ? '&date=' + date : ''), 'GET');
 }
 
+// ---------- 点赞：POST/DELETE /posts/{id}/like，返回服务端 PostOut（含 likes/liked） ----------
+function likePost(postId) {
+  return request('/posts/' + postId + '/like', 'POST', {}).then(adaptPost);
+}
+
+function unlikePost(postId) {
+  return request('/posts/' + postId + '/like', 'DELETE').then(adaptPost);
+}
+
+// 我的钓场：GET /merchant/venues（后端按当前登录商户过滤，C 组在 merchant.py 里加）
+function getMyVenues() {
+  // 带 merchant_id：管理员（dev-login 的 u1）必须传参，venueOwner 会按登录账号取商户、忽略该参数
+  return request('/merchant/venues?merchant_id=' + MERCHANT_ID, 'GET')
+    .then(function (list) { return (list || []).map(adaptVenue); });
+}
+
+// ---------- 天气：/tools/weather 支持 city 或 location（lng,lat）二选一，A 组在后端扩展 ----------
+function getWeather(city) {
+  return request('/tools/weather?city=' + encodeURIComponent(city), 'GET');
+}
+
+function getWeatherByLocation(lat, lng) {
+  return request('/tools/weather?location=' + lng + ',' + lat, 'GET');
+}
+
 // ---------- 比赛：报名 / 计分 / 申诉 / 锁定 ----------
 // 详情接口一次返回 groups / entries / 每人最新成绩 / 申诉；成绩是追加式留痕，
 // 详情只返回每人最新一条，所以页面“替换旧成绩”的逻辑仍然成立。
@@ -772,6 +811,8 @@ module.exports = {
   USE_CLOUD: USE_CLOUD,
   MERCHANT_ID: MERCHANT_ID,
   getChannel: getChannel,
+  getToken: getToken,
+  logout: logout,
   login: login,
   request: request,
   syncAll: syncAll,
@@ -794,6 +835,11 @@ module.exports = {
   adaptScore: adaptScore,
   adaptAppeal: adaptAppeal,
   getDashboard: getDashboard,
+  likePost: likePost,
+  unlikePost: unlikePost,
+  getMyVenues: getMyVenues,
+  getWeather: getWeather,
+  getWeatherByLocation: getWeatherByLocation,
   adaptVenue: adaptVenue,
   adaptWildSpot: adaptWildSpot,
   adaptPost: adaptPost,

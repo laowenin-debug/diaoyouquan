@@ -27,6 +27,9 @@ class Venue(Base):
     emoji: Mapped[str | None] = mapped_column(String(16), nullable=True)
     color: Mapped[str | None] = mapped_column(String(16), nullable=True)
     intro: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # 经纬度（gcj02）：v2.2 新增，可空；线上表走 migrations/v2.2_add_coordinates.sql 加列
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
 class Pond(Base):

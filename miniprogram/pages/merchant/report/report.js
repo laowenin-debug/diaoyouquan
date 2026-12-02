@@ -1,4 +1,5 @@
 const mock = require('../../../utils/mock.js');
+const myVenues = require('../myVenues.js');
 
 Page({
   data: {
@@ -26,10 +27,13 @@ Page({
   getLists() {
     var app = getApp();
     var g = (app && app.globalData) || {};
+    // mock 兜底时预约/放鱼只留自家钓场的（API 模式下 g.bookings / g.stocking
+    // 已是商户接口隔离后的数据；账本 mock 无钓场归属字段，无法按钓场过滤）
+    var ownVenues = myVenues.filterMockVenues(mock.venues);
     return {
       ledger: (g.ledger && g.ledger.length ? g.ledger : mock.ledger),
-      bookings: (g.bookings && g.bookings.length ? g.bookings : mock.bookings),
-      stocking: (g.stocking && g.stocking.length ? g.stocking : mock.stocking)
+      bookings: (g.bookings && g.bookings.length ? g.bookings : myVenues.filterByMyVenues(mock.bookings, ownVenues)),
+      stocking: (g.stocking && g.stocking.length ? g.stocking : myVenues.filterByMyVenues(mock.stocking, ownVenues))
     };
   },
 

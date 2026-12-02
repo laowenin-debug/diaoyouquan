@@ -30,6 +30,34 @@
   color: #6B7A7A;
 }
 
+/* 未登录态：居中提示 + 登录按钮 */
+.login-card {
+  text-align: center;
+  padding-top: 36rpx;
+  padding-bottom: 36rpx;
+}
+
+.login-tip {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.login-btn {
+  margin-top: 24rpx;
+}
+
+/* 退出登录：白色描边按钮，置于头像卡下方 */
+.btn-logout {
+  margin: 20rpx;
+  background: #FFFFFF;
+  color: #B03A2E;
+  border: 2rpx solid #F0D5D2;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+  line-height: 72rpx;
+}
+
 .stats-row {
   display: flex;
 }

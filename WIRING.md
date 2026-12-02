@@ -149,3 +149,28 @@
 - 无 token 继续：login 失败后公开接口仍走云通道返回数据。
 - 云上 401 → 微信登录重登后同一通道重试成功，全程未回落 VPS。
 - syncAll 全流程：云通道 12 集合 0 失败、`apiStatus=cloud`；VPS 通道 12 集合 0 失败、`apiStatus=vps`。
+
+## v2.2（2026-12-02）：地图、定位天气、登录退出、商户隔离、图片放大、点赞接后端
+
+六项改动（用户 2026-12-02 22:27 的 DevTools 反馈）：
+
+1. **地图**：钓点页（pages/home/spots/spots）顶部加 `<map>`，野钓点 + 钓场两种标记；禁钓区 🚫 / 私人水域 🔒 在标题和气泡上区分，点标记进详情页；“回到我的位置”按钮（wx.getLocation gcj02 + moveToLocation）。app.json 补了 `scope.userLocation` 权限说明。
+2. **定位天气**：工具页（pages/home/tools/tools）先 wx.getLocation(gcj02) 再显示天气；后端 GET /tools/weather 扩展为 city/location 二选一（`?location=lng,lat`，两个都不给 400，格式错 400）；无 QWeather KEY 时 503，前端兜底 mock（对上定位城市就显示它，对不上默认厦门并注明“演示数据”）；“定位”按钮可重新定位，城市切换保留。
+3. **登录/退出**：我的页（pages/profile/index/index）顶部登录状态区；已登录显示头像昵称 + “退出登录”（清 token）；未登录显示“登录”按钮（走 api.js 现成 login：云通道微信真登录，VPS 通道 dev-login 兜底）。
+4. **商户隔离**：新增 GET /api/v1/merchant/venues（只返回当前商户的钓场，含 ponds；venueOwner 按登录账号，admin 传 `?merchant_id=`）；商户工作台（驾驶舱/钓场/预约/会员/放鱼/账本/员工/报表/商品/活动）一律只显示自家钓场；mock 模式按 ownerId 过滤（m1→u5，m2→u6）。种子数据变化：新增商户 m2（owner u6 爆护小能手），钓场 v1–v4 归 m1、v5–v8 归 m2；u6 改为 venueOwner。驾驶舱 m1 新数（本地实测）：free_spots 24（原来 44，因为只算自家 4 个钓场）。
+5. **图片放大**：util.previewImages(current, urls) 通用辅助；动态图片（post-card，用户实拍图 type file）、商品图点开放大。mock 动态是 emoji 占位图，打不开是正常的；钓点/钓场详情页没有真实图片，未造假图。
+6. **点赞接后端**：api.likePost/unlikePost 调 POST/DELETE /posts/{id}/like；首页点赞先调接口，成功用服务端 likes/liked 更新，失败回滚并 toast；mock/无网络保持本地切换。后端点赞幂等：重复点赞不重复加，重复取消不重复减。
+
+**经纬度全链路**：后端 venues/wild_spots 表新增 latitude/longitude（Float，可空），mock/seed 已补 16 个坐标（gcj02）；野钓钓位的列表序列化也补了坐标（之前手写 serializer 漏了）。**发版前必须先在云数据库执行 `backend/migrations/v2.2_add_coordinates.sql`**（两条 ALTER TABLE）：线上表已存在，create_all 不会加列；不执行也不报错，只是接口返回的坐标为空，前端自动用 mock 同 id 坐标兜底。另：WildSpotCreate/Update 也接受 latitude/longitude（发布钓位可带坐标）。另修一个 v1 就有的潜 bug：GET /bookings/ 用户态过滤写成了不存在的 `Booking.user_id`，改为 `Booking.customer_id`（原来直接 500，现在返回本人预约）。
+
+**后端发版方式**：后端改动已推 GitHub main，流水线自动构建新版本，用户在控制台点发布即生效；同时别忘了先执行上面的迁移 SQL。预约仍传 spot_id（后端只认 spot_id）。
+
+**怎么测（DevTools，云托管包）**：
+1. 地图：进“钓点”页，地图上有野钓点和钓场两种标记，禁钓区有 🚫 提示，点标记进详情，点“回到我的位置”地图回到定位点。
+2. 定位天气：进“工具”页，允许定位后显示定位城市的天气；拒绝授权或无 KEY 时显示“演示数据”。
+3. 登录退出：“我的”页点登录（微信真登录），登上后显示昵称头像，点“退出登录”回到未登录。
+4. 商户隔离：用 湖畔老李（u5，dev-login 昵称登录）进工作台，只看到 v1–v4；换 爆护小能手（u6）只看到 v5–v8；管理员（钓友老陈 u1）看全部不受影响。
+5. 图片放大：动态里的实拍图、商品图点开能放大滑动。
+6. 点赞：首页动态点赞，数字跟着服务端变，刷新后还在；断网时本地切换。
+
+**本地验证（2026-12-02，SQLite 镜像，全部通过）**：43 个 JS node --check 全过；41 个 JSON 全过；37 页跳转目标 + wxml 处理函数全过；后端 102 条路由（101 + GET /merchant/venues）；钓场 8 个、野钓点 8 个全部带坐标；商户隔离 u5→v1–v4、u6→v5–v8、互不重叠，admin 无 merchant_id 403、带参各回各的；点赞 128→129（幂等）→128；天气无参/坏 location 400、无 KEY 503（city 和 location 都一样）；预约 201、重复 409、取消 200、钓位恢复空闲；GET /bookings/ 用户态 200。未验证：开发者工具编译/真机（地图渲染、定位授权弹窗、登录端到端、图片放大手势）、QWeather 有 KEY 时的 location 透传。

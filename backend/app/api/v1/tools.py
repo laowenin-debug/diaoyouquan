@@ -2,10 +2,15 @@
 
 红线：QWEATHER_KEY 未配置时返回 503 明确提示，不编造数据；
 已配置时原样透传 QWeather 返回结果。
+
+v2.2：GET /tools/weather 支持 city 与 location 二选一
+  - ?city=厦门：按城市名查 7 天天气（原有行为）
+  - ?location=lng,lat（如 118.09,24.55）：按经纬度查 7 天天气（定位天气用）
+  - 两个都不给 → 400；两个都给时 location 优先。
 """
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
@@ -41,9 +46,36 @@ async def _passthrough(path: str, params: dict) -> JSONResponse:
 
 
 @router.get("/weather")
-async def get_weather(city: str):
-    """7 天天气：QWeather /v7/weather/7d 原样透传。"""
-    return await _passthrough("/v7/weather/7d", {"location": city})
+async def get_weather(
+    city: str | None = Query(default=None, description="城市名，如 厦门"),
+    location: str | None = Query(
+        default=None, description="经纬度，格式 lng,lat，如 118.09,24.55"
+    ),
+):
+    """7 天天气：QWeather /v7/weather/7d 原样透传。
+
+    city 与 location 二选一（都给时 location 优先）；两个都不给返回 400。
+    """
+    if location:
+        parts = [p.strip() for p in location.split(",")]
+        if len(parts) != 2:
+            raise HTTPException(
+                status_code=400, detail="location 格式应为 lng,lat，如 118.09,24.55"
+            )
+        try:
+            lng, lat = float(parts[0]), float(parts[1])
+        except ValueError:
+            raise HTTPException(
+                status_code=400, detail="location 格式应为 lng,lat，如 118.09,24.55"
+            )
+        if not (-180 <= lng <= 180 and -90 <= lat <= 90):
+            raise HTTPException(status_code=400, detail="location 经纬度超出范围")
+        return await _passthrough("/v7/weather/7d", {"location": f"{lng},{lat}"})
+    if city:
+        return await _passthrough("/v7/weather/7d", {"location": city})
+    raise HTTPException(
+        status_code=400, detail="缺少参数：请传 city（如 厦门）或 location（如 118.09,24.55）"
+    )
 
 
 @router.get("/tide")

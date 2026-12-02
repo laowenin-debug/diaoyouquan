@@ -1,5 +1,6 @@
 const mock = require('../../../utils/mock.js');
 const util = require('../../../utils/util.js');
+const api = require('../../../utils/api.js');
 
 function getPosts() {
   const app = getApp();
@@ -164,8 +165,53 @@ Page({
     wx.navigateTo({ url: '/pages/home/publish/publish' });
   },
 
+  // 点赞：API 模式（USE_API 且有 token）先调后端 likePost/unlikePost，
+  // 成功后用服务端返回的 likes/liked 更新界面；失败时界面不动（回滚）并 toast 提示。
+  // mock 模式（USE_API 为 false，或无 token/无网络）保持原有的本地切换。
   onPostLike(e) {
     const id = e.detail.id;
+    const post = this.data.feed.find(function (p) { return p.id === id; });
+    if (!post) return;
+    if (!api.USE_API || !api.getToken()) {
+      this._toggleLikeLocal(id);
+      return;
+    }
+    if (!this._likePending) this._likePending = {};
+    if (this._likePending[id]) return;
+    this._likePending[id] = true;
+    const self = this;
+    const call = post.liked ? api.unlikePost(id) : api.likePost(id);
+    call.then(function (updated) {
+      const feed = self.data.feed.map(function (p) {
+        if (p.id === id) {
+          return Object.assign({}, p, { liked: !!updated.liked, likes: updated.likes });
+        }
+        return p;
+      });
+      self.setData({ feed: feed });
+      // 同步回 globalData，供其他页读取同一份点赞状态
+      const app = getApp();
+      if (app.globalData.posts) {
+        app.globalData.posts = app.globalData.posts.map(function (p) {
+          if (p.id === id) return Object.assign({}, p, { liked: !!updated.liked, likes: updated.likes });
+          return p;
+        });
+      }
+    }, function (err) {
+      // 无 token，或请求失败是网络问题：回落本地切换；其他失败（403/404/500 等）
+      // 界面保持原样（回滚），只 toast 提示
+      const msg = (err && err.message) || '';
+      const noNet = !api.getToken() || msg.indexOf('请求失败') >= 0 || msg.indexOf('Network') >= 0 || msg.indexOf('timeout') >= 0 || msg.indexOf('fail') >= 0;
+      if (noNet) {
+        self._toggleLikeLocal(id);
+      } else {
+        wx.showToast({ title: '点赞失败，请稍后重试', icon: 'none' });
+      }
+    }).then(function () { self._likePending[id] = false; });
+  },
+
+  // 本地点赞切换（mock 模式 / 无网络回落用，原有行为）
+  _toggleLikeLocal(id) {
     const feed = this.data.feed.map(function (p) {
       if (p.id === id) {
         const liked = !p.liked;

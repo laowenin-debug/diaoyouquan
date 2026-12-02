@@ -1,4 +1,9 @@
 <view class="section-title">天气预报</view>
+<view class="weather-note-row">
+  <text class="weather-note">{{weatherNote}}</text>
+  <view class="btn-locate" bindtap="onLocateTap" wx:if="{{!locating}}">📍 定位</view>
+  <text class="weather-note" wx:else>定位中…</text>
+</view>
 <view class="chip-row">
   <text wx:for="{{cities}}" wx:key="index" class="chip {{city === item ? 'chip-active' : ''}}" bindtap="onCityTap" data-city="{{item}}">{{item}}</text>
 </view>

@@ -1,4 +1,5 @@
 const mock = require('../../../utils/mock.js');
+const myVenues = require('../myVenues.js');
 const TODAY = '2026-11-28';
 const MONTH = '2026-11';
 
@@ -36,12 +37,25 @@ Page({
   },
 
   loadData() {
+    const self = this;
+    // 先按 mock 兜底（ownerId 过滤）同步渲染，再用接口的自家钓场覆盖重算；
+    // 接口失败时 loadMyVenues 内部已回落 mock，不会留空。
+    this.renderStats(myVenues.filterMockVenues(mock.venues));
+    myVenues.loadMyVenues().then(function (venues) {
+      self.renderStats(venues || []);
+    });
+  },
+
+  // 全部统计只按自家钓场算：钓场数、空闲钓位数来自 venues；预约/放鱼在
+  // mock 兜底时也按自家钓场过滤（API 模式下 g.bookings / g.stocking 已是
+  // 商户接口隔离后的数据，直接用）。
+  renderStats(venues) {
     const app = getApp();
     const g = app.globalData;
-    const bookings = (g.bookings && g.bookings.length) ? g.bookings : mock.bookings;
-    const venues = (g.venues && g.venues.length) ? g.venues : mock.venues;
+    const ownVenues = myVenues.filterMockVenues(mock.venues);
+    const bookings = (g.bookings && g.bookings.length) ? g.bookings : myVenues.filterByMyVenues(mock.bookings, ownVenues);
     const ledger = (g.ledger && g.ledger.length) ? g.ledger : mock.ledger;
-    const stocking = (g.stocking && g.stocking.length) ? g.stocking : mock.stocking;
+    const stocking = (g.stocking && g.stocking.length) ? g.stocking : myVenues.filterByMyVenues(mock.stocking, ownVenues);
     const customers = (g.customers && g.customers.length) ? g.customers : mock.customers;
 
     const todayBookings = bookings.filter(function (b) { return b.date === TODAY; });

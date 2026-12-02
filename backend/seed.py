@@ -139,7 +139,7 @@ def main() -> None:
                 }, "friendships")
         db.flush()
 
-        # ---------- 商户（固定 m1：湖畔老李）与入驻申请 ----------
+        # ---------- 商户（m1：湖畔老李；m2：爆护小能手，v2.2 新增）与入驻申请 ----------
         _insert(db, Merchant, {
             "id": "m1",
             "owner_id": "u5",
@@ -147,6 +147,15 @@ def main() -> None:
             "city": "厦门",
             "address": "厦门市集美区青龙湖路88号",
             "phone": "13812345678",
+            "status": "active",
+        }, "merchants")
+        _insert(db, Merchant, {
+            "id": "m2",
+            "owner_id": "u6",
+            "name": "爆护小能手钓场",
+            "city": "厦门",
+            "address": "厦门市同安区汀溪路88号",
+            "phone": "13912345678",
             "status": "active",
         }, "merchants")
         # 与前端平台页（merchant/platform）默认数据一致的两条待审核申请
@@ -176,9 +185,11 @@ def main() -> None:
 
         # ---------- 钓场 / 鱼塘 / 钓位 ----------
         for v in data.get("venues", []):
+            # 商户归属按钓场 ownerId 定：u5→m1（湖畔老李），u6→m2（爆护小能手），其他默认 m1
+            merchant_id = {"u5": "m1", "u6": "m2"}.get(v.get("ownerId"), "m1")
             _insert(db, Venue, {
                 "id": v["id"],
-                "merchant_id": "m1",
+                "merchant_id": merchant_id,
                 "owner_id": v.get("ownerId"),
                 "name": v.get("name"),
                 "city": v.get("city"),
@@ -192,6 +203,8 @@ def main() -> None:
                 "emoji": v.get("emoji"),
                 "color": v.get("color"),
                 "intro": v.get("intro"),
+                "latitude": v.get("latitude"),
+                "longitude": v.get("longitude"),
             }, "venues")
             for p in v.get("ponds", []):
                 _insert(db, Pond, {
@@ -237,6 +250,8 @@ def main() -> None:
                 "is_private": bool(w.get("isPrivate")),
                 "likes": w.get("likes", 0),
                 "visits": w.get("visits", 0),
+                "latitude": w.get("latitude"),
+                "longitude": w.get("longitude"),
             }, "wild_spots")
             for r in reports:
                 _insert(db, FishReport, {

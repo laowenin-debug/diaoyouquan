@@ -71,8 +71,8 @@
       "avatarColor": "#B03A2E",
       "emoji": "🏆",
       "level": "Lv.5",
-      "role": "user",
-      "isVenueOwner": false,
+      "role": "venueOwner",
+      "isVenueOwner": true,
       "muted": false,
       "banned": false,
       "postCount": 15,
@@ -567,7 +567,9 @@
             }
           ]
         }
-      ]
+      ],
+      "latitude": 24.582,
+      "longitude": 118.082
     },
     {
       "id": "v2",
@@ -653,7 +655,9 @@
             }
           ]
         }
-      ]
+      ],
+      "latitude": 24.732,
+      "longitude": 118.148
     },
     {
       "id": "v3",
@@ -746,7 +750,9 @@
             }
           ]
         }
-      ]
+      ],
+      "latitude": 22.572,
+      "longitude": 113.885
     },
     {
       "id": "v4",
@@ -820,7 +826,9 @@
             }
           ]
         }
-      ]
+      ],
+      "latitude": 22.598,
+      "longitude": 114.478
     },
     {
       "id": "v5",
@@ -839,7 +847,7 @@
       "phone": "13712345678",
       "emoji": "🏠",
       "color": "#8E44AD",
-      "ownerId": "u5",
+      "ownerId": "u6",
       "intro": "老牌休闲钓场，收费实惠，鲫鱼鲤鱼密度高，适合新手练手和家庭休闲，周末人气很旺。",
       "ponds": [
         {
@@ -900,7 +908,9 @@
             }
           ]
         }
-      ]
+      ],
+      "latitude": 36.312,
+      "longitude": 120.388
     },
     {
       "id": "v6",
@@ -920,7 +930,7 @@
       "phone": "13312345678",
       "emoji": "🏆",
       "color": "#B03A2E",
-      "ownerId": "u5",
+      "ownerId": "u6",
       "intro": "标准竞技钓场，常年举办各类钓鱼比赛，钓位规范统一，鱼情稳定，是竞技钓友的练兵场。",
       "ponds": [
         {
@@ -993,7 +1003,9 @@
             }
           ]
         }
-      ]
+      ],
+      "latitude": 30.318,
+      "longitude": 120.122
     },
     {
       "id": "v7",
@@ -1013,7 +1025,7 @@
       "phone": "13112345678",
       "emoji": "🌙",
       "color": "#3B4A8C",
-      "ownerId": "u5",
+      "ownerId": "u6",
       "intro": "主打夜钓的钓场，灯光设备齐全，夜间鱼口活跃，夜钓草鱼、黑鱼出鱼率高，营业至凌晨两点。",
       "ponds": [
         {
@@ -1074,7 +1086,9 @@
             }
           ]
         }
-      ]
+      ],
+      "latitude": 24.658,
+      "longitude": 118.262
     },
     {
       "id": "v8",
@@ -1094,7 +1108,7 @@
       "phone": "13212345678",
       "emoji": "🌕",
       "color": "#117864",
-      "ownerId": "u5",
+      "ownerId": "u6",
       "intro": "武汉近郊大型垂钓基地，湖面开阔，鱼种丰富，草鱼、青鱼个体大，配套停车场和餐厅，适合长途出钓。",
       "ponds": [
         {
@@ -1161,7 +1175,9 @@
             }
           ]
         }
-      ]
+      ],
+      "latitude": 30.882,
+      "longitude": 114.348
     }
   ],
   "wildSpots": [
@@ -1197,7 +1213,9 @@
           "depth": "2.5米",
           "method": "台钓"
         }
-      ]
+      ],
+      "latitude": 24.618,
+      "longitude": 117.752
     },
     {
       "id": "w2",
@@ -1241,7 +1259,9 @@
           "depth": "3米",
           "method": "夜钓"
         }
-      ]
+      ],
+      "latitude": 24.603,
+      "longitude": 118.098
     },
     {
       "id": "w3",
@@ -1265,7 +1285,9 @@
           "depth": "1.5米",
           "method": "台钓"
         }
-      ]
+      ],
+      "latitude": 24.482,
+      "longitude": 118.092
     },
     {
       "id": "w4",
@@ -1289,7 +1311,9 @@
           "depth": "1.2米",
           "method": "台钓"
         }
-      ]
+      ],
+      "latitude": 24.738,
+      "longitude": 118.132
     },
     {
       "id": "w5",
@@ -1323,7 +1347,9 @@
           "depth": "3.5米",
           "method": "台钓"
         }
-      ]
+      ],
+      "latitude": 24.788,
+      "longitude": 118.182
     },
     {
       "id": "w6",
@@ -1347,7 +1373,9 @@
           "depth": "1米",
           "method": "台钓"
         }
-      ]
+      ],
+      "latitude": 24.682,
+      "longitude": 118.298
     },
     {
       "id": "w7",
@@ -1371,7 +1399,9 @@
           "depth": "1.5米",
           "method": "路亚"
         }
-      ]
+      ],
+      "latitude": 24.528,
+      "longitude": 118.018
     },
     {
       "id": "w8",
@@ -1405,7 +1435,9 @@
           "depth": "2米",
           "method": "夜钓"
         }
-      ]
+      ],
+      "latitude": 22.782,
+      "longitude": 113.948
     }
   ],
   "bookings": [

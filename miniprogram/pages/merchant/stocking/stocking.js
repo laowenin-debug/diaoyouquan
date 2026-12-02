@@ -1,4 +1,5 @@
 const mock = require('../../../utils/mock.js');
+const myVenues = require('../myVenues.js');
 
 Page({
   data: {
@@ -21,10 +22,19 @@ Page({
   },
 
   loadData() {
+    var self = this;
+    // 鱼塘选择器只列自家钓场的鱼塘（接口 GET /merchant/venues，失败回落 mock 按 ownerId 过滤）
+    this.renderData(myVenues.filterMockVenues(mock.venues));
+    myVenues.loadMyVenues().then(function (venues) {
+      self.renderData(venues || []);
+    });
+  },
+
+  renderData(venues) {
     const app = getApp();
     const g = app.globalData;
-    const stocking = (g.stocking && g.stocking.length) ? g.stocking : mock.stocking;
-    const venues = (g.venues && g.venues.length) ? g.venues : mock.venues;
+    // mock 兜底时放鱼记录也只留自家钓场的（API 模式下 g.stocking 已是商户接口隔离后的数据）
+    const stocking = (g.stocking && g.stocking.length) ? g.stocking : myVenues.filterByMyVenues(mock.stocking, venues);
     const sorted = stocking.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
     const pondOptions = [];
     venues.forEach(function (v) {

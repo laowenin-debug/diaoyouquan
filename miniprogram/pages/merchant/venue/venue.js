@@ -1,4 +1,5 @@
 const mock = require('../../../utils/mock.js');
+const myVenues = require('../myVenues.js');
 const STATUS_ORDER = ['空闲', '已预约', '使用中', '维修中'];
 
 Page({
@@ -21,9 +22,16 @@ Page({
   },
 
   loadData() {
-    const app = getApp();
-    const g = app.globalData;
-    const venues = (g.venues && g.venues.length) ? g.venues : mock.venues;
+    const self = this;
+    // 商户隔离：只拿自家钓场（接口 GET /merchant/venues，失败回落 mock 按 ownerId 过滤）；
+    // 先同步渲染兜底数据，接口返回后再覆盖。
+    this.renderVenues(myVenues.filterMockVenues(mock.venues));
+    myVenues.loadMyVenues().then(function (venues) {
+      self.renderVenues(venues || []);
+    });
+  },
+
+  renderVenues(venues) {
     venues.forEach(function (v) {
       if (v.open === undefined) { v.open = true; }
       (v.ponds || []).forEach(function (p) {
@@ -142,7 +150,7 @@ Page({
       spotCount: 0,
       emoji: '🏞️',
       color: '#0F5F5C',
-      ownerId: 'u5',
+      ownerId: myVenues.ownerIdForMerchant() || 'u5',
       intro: '',
       open: true,
       ponds: []

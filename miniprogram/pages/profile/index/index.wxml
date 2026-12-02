@@ -1,6 +1,6 @@
 <view class="profile-page">
-  <!-- 个人信息头 -->
-  <view class="card header-card" wx:if="{{userInfo}}">
+  <!-- 登录状态区：已登录显示头像+昵称，未登录显示登录按钮 -->
+  <view class="card header-card" wx:if="{{isLoggedIn && userInfo}}">
     <view class="avatar-block header-avatar" style="background:{{userInfo.avatarColor}}">{{userInfo.emoji}}</view>
     <view class="header-info">
       <view class="header-name">{{userInfo.name}} <text class="tag">{{userInfo.level}}</text></view>
@@ -8,6 +8,12 @@
       <view class="motto">“{{userInfo.motto}}”</view>
     </view>
   </view>
+  <view class="card login-card" wx:else>
+    <view class="login-tip">未登录</view>
+    <view class="text-secondary">登录后同步你的钓友身份、发布与订单</view>
+    <button class="btn-primary login-btn" bindtap="onLoginTap">登录</button>
+  </view>
+  <button class="btn-logout" wx:if="{{isLoggedIn}}" bindtap="onLogoutTap">退出登录</button>
 
   <!-- 数据统计 -->
   <view class="card stats-row">

@@ -60,6 +60,9 @@ class VenueOut(BaseModel):
     emoji: str | None = None
     color: str | None = None
     intro: str | None = None
+    # 经纬度（gcj02）：v2.2 新增，可空
+    latitude: float | None = None
+    longitude: float | None = None
     created_at: datetime
     updated_at: datetime
 

@@ -17,7 +17,7 @@ const users = [
   { id: 'u3', name: '夜钓小王子', avatarColor: '#3B4A8C', emoji: '🌙', level: 'Lv.6', role: 'user', isVenueOwner: false, muted: false, banned: false, postCount: 19, joinDate: '2026-02-03' },
   { id: 'u4', name: '渔乐圈阿强', avatarColor: '#2E7D32', emoji: '💪', level: 'Lv.7', role: 'user', isVenueOwner: false, muted: false, banned: false, postCount: 23, joinDate: '2026-02-18' },
   { id: 'u5', name: '湖畔老李', avatarColor: '#8E44AD', emoji: '🎏', level: 'Lv.10', role: 'venueOwner', isVenueOwner: true, muted: false, banned: false, postCount: 41, joinDate: '2026-01-10' },
-  { id: 'u6', name: '爆护小能手', avatarColor: '#B03A2E', emoji: '🏆', level: 'Lv.5', role: 'user', isVenueOwner: false, muted: false, banned: false, postCount: 15, joinDate: '2026-03-02' },
+  { id: 'u6', name: '爆护小能手', avatarColor: '#B03A2E', emoji: '🏆', level: 'Lv.5', role: 'venueOwner', isVenueOwner: true, muted: false, banned: false, postCount: 15, joinDate: '2026-03-02' },
   { id: 'u7', name: '钓鲫小仙女', avatarColor: '#D63384', emoji: '🧜‍♀️', level: 'Lv.4', role: 'user', isVenueOwner: false, muted: false, banned: false, postCount: 9, joinDate: '2026-03-20' },
   { id: 'u8', name: '台钓老炮儿', avatarColor: '#6C3483', emoji: '🎯', level: 'Lv.11', role: 'user', isVenueOwner: false, muted: false, banned: false, postCount: 52, joinDate: '2026-01-05' },
   { id: 'u9', name: '城市夜钓客', avatarColor: '#1A5276', emoji: '🌃', level: 'Lv.3', role: 'user', isVenueOwner: false, muted: false, banned: false, postCount: 7, joinDate: '2026-04-11' },
@@ -41,43 +41,43 @@ const posts = [
 
 // ---------- 钓场（带鱼塘、钓位；type：黑坑/休闲/水库/竞技） ----------
 const venues = [
-  { id: 'v1', name: '青龙湖钓场', city: '厦门', type: '黑坑', address: '厦门市集美区青龙湖路88号', distance: '3.2km', price: 80, fish: ['鲫鱼', '鲤鱼', '草鱼'], rating: 4.8, spotCount: 36, phone: '13812345678', emoji: '🏞️', color: '#2E86C1', ownerId: 'u5', intro: '青龙湖钓场占地120亩，水深2-3米，主养鲫鱼、鲤鱼、草鱼，定期放鱼，鱼口好。场内有遮阳棚、农家饭，支持夜钓。',
+  { id: 'v1', name: '青龙湖钓场', city: '厦门', type: '黑坑', address: '厦门市集美区青龙湖路88号', distance: '3.2km', price: 80, fish: ['鲫鱼', '鲤鱼', '草鱼'], rating: 4.8, spotCount: 36, phone: '13812345678', emoji: '🏞️', color: '#2E86C1', ownerId: 'u5', latitude: 24.582, longitude: 118.082, intro: '青龙湖钓场占地120亩，水深2-3米，主养鲫鱼、鲤鱼、草鱼，定期放鱼，鱼口好。场内有遮阳棚、农家饭，支持夜钓。',
     ponds: [
       { id: 'v1p1', name: '一号塘', type: '黑坑', price: 80, spots: [{ id: 'v1p1s1', no: 'A1', status: '空闲', price: 80 }, { id: 'v1p1s2', no: 'A2', status: '已预约', price: 80 }, { id: 'v1p1s3', no: 'A3', status: '空闲', price: 80 }, { id: 'v1p1s4', no: 'A4', status: '使用中', price: 80 }, { id: 'v1p1s5', no: 'A5', status: '空闲', price: 80 }] },
       { id: 'v1p2', name: '二号塘', type: '鲫鱼塘', price: 60, spots: [{ id: 'v1p2s1', no: 'B1', status: '空闲', price: 60 }, { id: 'v1p2s2', no: 'B2', status: '空闲', price: 60 }, { id: 'v1p2s3', no: 'B3', status: '已预约', price: 60 }, { id: 'v1p2s4', no: 'B4', status: '维修中', price: 60 }, { id: 'v1p2s5', no: 'B5', status: '空闲', price: 60 }] },
       { id: 'v1p3', name: '三号塘', type: '欢乐塘', price: 50, spots: [{ id: 'v1p3s1', no: 'C1', status: '空闲', price: 50 }, { id: 'v1p3s2', no: 'C2', status: '使用中', price: 50 }, { id: 'v1p3s3', no: 'C3', status: '空闲', price: 50 }, { id: 'v1p3s4', no: 'C4', status: '空闲', price: 50 }] }
     ] },
-  { id: 'v2', name: '云水间垂钓园', city: '厦门', type: '休闲', address: '厦门市同安区云水路12号', distance: '8.5km', price: 60, fish: ['鲫鱼', '草鱼'], rating: 4.6, spotCount: 28, phone: '13912345678', emoji: '🌿', color: '#2E7D32', ownerId: 'u5', intro: '环境清幽的休闲钓园，适合一家老小出游垂钓，草鱼个体大，鲫鱼密度高，园内提供烧烤和茶水。',
+  { id: 'v2', name: '云水间垂钓园', city: '厦门', type: '休闲', address: '厦门市同安区云水路12号', distance: '8.5km', price: 60, fish: ['鲫鱼', '草鱼'], rating: 4.6, spotCount: 28, phone: '13912345678', emoji: '🌿', color: '#2E7D32', ownerId: 'u5', latitude: 24.732, longitude: 118.148, intro: '环境清幽的休闲钓园，适合一家老小出游垂钓，草鱼个体大，鲫鱼密度高，园内提供烧烤和茶水。',
     ponds: [
       { id: 'v2p1', name: '一号塘', type: '休闲', price: 60, spots: [{ id: 'v2p1s1', no: 'A1', status: '空闲', price: 60 }, { id: 'v2p1s2', no: 'A2', status: '已预约', price: 60 }, { id: 'v2p1s3', no: 'A3', status: '空闲', price: 60 }, { id: 'v2p1s4', no: 'A4', status: '空闲', price: 60 }] },
       { id: 'v2p2', name: '二号塘', type: '鲫鱼塘', price: 50, spots: [{ id: 'v2p2s1', no: 'B1', status: '空闲', price: 50 }, { id: 'v2p2s2', no: 'B2', status: '使用中', price: 50 }, { id: 'v2p2s3', no: 'B3', status: '空闲', price: 50 }, { id: 'v2p2s4', no: 'B4', status: '空闲', price: 50 }] }
     ] },
-  { id: 'v3', name: '金鳞湖生态钓场', city: '深圳', type: '休闲', address: '深圳市宝安区金鳞湖大道1号', distance: '12.6km', price: 120, fish: ['鲤鱼', '草鱼', '鲈鱼'], rating: 4.9, spotCount: 42, phone: '13612345678', emoji: '🐟', color: '#C96A2B', ownerId: 'u5', intro: '深圳人气最高的生态钓场，水质清澈，鲤鱼、草鱼体型大，经常出十斤以上大物，深受大物爱好者喜爱。',
+  { id: 'v3', name: '金鳞湖生态钓场', city: '深圳', type: '休闲', address: '深圳市宝安区金鳞湖大道1号', distance: '12.6km', price: 120, fish: ['鲤鱼', '草鱼', '鲈鱼'], rating: 4.9, spotCount: 42, phone: '13612345678', emoji: '🐟', color: '#C96A2B', ownerId: 'u5', latitude: 22.572, longitude: 113.885, intro: '深圳人气最高的生态钓场，水质清澈，鲤鱼、草鱼体型大，经常出十斤以上大物，深受大物爱好者喜爱。',
     ponds: [
       { id: 'v3p1', name: '一号塘', type: '大物塘', price: 120, spots: [{ id: 'v3p1s1', no: 'A1', status: '空闲', price: 120 }, { id: 'v3p1s2', no: 'A2', status: '已预约', price: 120 }, { id: 'v3p1s3', no: 'A3', status: '空闲', price: 120 }, { id: 'v3p1s4', no: 'A4', status: '使用中', price: 120 }, { id: 'v3p1s5', no: 'A5', status: '空闲', price: 120 }] },
       { id: 'v3p2', name: '二号塘', type: '鲤鱼塘', price: 100, spots: [{ id: 'v3p2s1', no: 'B1', status: '空闲', price: 100 }, { id: 'v3p2s2', no: 'B2', status: '空闲', price: 100 }, { id: 'v3p2s3', no: 'B3', status: '已预约', price: 100 }, { id: 'v3p2s4', no: 'B4', status: '维修中', price: 100 }] }
     ] },
-  { id: 'v4', name: '碧波湾海钓基地', city: '深圳', type: '水库', address: '深圳市大鹏新区碧波湾码头', distance: '25.3km', price: 150, fish: ['鲈鱼', '黑鱼'], rating: 4.7, spotCount: 20, phone: '13512345678', emoji: '🌊', color: '#1A5276', ownerId: 'u5', intro: '专业海钓基地，提供船钓和岸钓，海鲈、黑鱼资源丰富，配有专业钓具租赁和海鲜加工服务。',
+  { id: 'v4', name: '碧波湾海钓基地', city: '深圳', type: '水库', address: '深圳市大鹏新区碧波湾码头', distance: '25.3km', price: 150, fish: ['鲈鱼', '黑鱼'], rating: 4.7, spotCount: 20, phone: '13512345678', emoji: '🌊', color: '#1A5276', ownerId: 'u5', latitude: 22.598, longitude: 114.478, intro: '专业海钓基地，提供船钓和岸钓，海鲈、黑鱼资源丰富，配有专业钓具租赁和海鲜加工服务。',
     ponds: [
       { id: 'v4p1', name: '岸钓区', type: '海钓', price: 150, spots: [{ id: 'v4p1s1', no: 'A1', status: '空闲', price: 150 }, { id: 'v4p1s2', no: 'A2', status: '已预约', price: 150 }, { id: 'v4p1s3', no: 'A3', status: '空闲', price: 150 }] },
       { id: 'v4p2', name: '船钓区', type: '海钓', price: 180, spots: [{ id: 'v4p2s1', no: 'B1', status: '空闲', price: 180 }, { id: 'v4p2s2', no: 'B2', status: '使用中', price: 180 }, { id: 'v4p2s3', no: 'B3', status: '空闲', price: 180 }] }
     ] },
-  { id: 'v5', name: '望江楼休闲钓场', city: '青岛', type: '休闲', address: '青岛市城阳区望江路56号', distance: '6.8km', price: 50, fish: ['鲫鱼', '鲤鱼'], rating: 4.5, spotCount: 24, phone: '13712345678', emoji: '🏠', color: '#8E44AD', ownerId: 'u5', intro: '老牌休闲钓场，收费实惠，鲫鱼鲤鱼密度高，适合新手练手和家庭休闲，周末人气很旺。',
+  { id: 'v5', name: '望江楼休闲钓场', city: '青岛', type: '休闲', address: '青岛市城阳区望江路56号', distance: '6.8km', price: 50, fish: ['鲫鱼', '鲤鱼'], rating: 4.5, spotCount: 24, phone: '13712345678', emoji: '🏠', color: '#8E44AD', ownerId: 'u6', latitude: 36.312, longitude: 120.388, intro: '老牌休闲钓场，收费实惠，鲫鱼鲤鱼密度高，适合新手练手和家庭休闲，周末人气很旺。',
     ponds: [
       { id: 'v5p1', name: '一号塘', type: '休闲', price: 50, spots: [{ id: 'v5p1s1', no: 'A1', status: '空闲', price: 50 }, { id: 'v5p1s2', no: 'A2', status: '已预约', price: 50 }, { id: 'v5p1s3', no: 'A3', status: '空闲', price: 50 }, { id: 'v5p1s4', no: 'A4', status: '空闲', price: 50 }] },
       { id: 'v5p2', name: '二号塘', type: '鲫鱼塘', price: 40, spots: [{ id: 'v5p2s1', no: 'B1', status: '空闲', price: 40 }, { id: 'v5p2s2', no: 'B2', status: '使用中', price: 40 }, { id: 'v5p2s3', no: 'B3', status: '空闲', price: 40 }] }
     ] },
-  { id: 'v6', name: '白鹭洲竞技钓场', city: '杭州', type: '竞技', address: '杭州市余杭区白鹭洲路99号', distance: '15.2km', price: 100, fish: ['鲫鱼', '鲤鱼', '黑鱼'], rating: 4.8, spotCount: 30, phone: '13312345678', emoji: '🏆', color: '#B03A2E', ownerId: 'u5', intro: '标准竞技钓场，常年举办各类钓鱼比赛，钓位规范统一，鱼情稳定，是竞技钓友的练兵场。',
+  { id: 'v6', name: '白鹭洲竞技钓场', city: '杭州', type: '竞技', address: '杭州市余杭区白鹭洲路99号', distance: '15.2km', price: 100, fish: ['鲫鱼', '鲤鱼', '黑鱼'], rating: 4.8, spotCount: 30, phone: '13312345678', emoji: '🏆', color: '#B03A2E', ownerId: 'u6', latitude: 30.318, longitude: 120.122, intro: '标准竞技钓场，常年举办各类钓鱼比赛，钓位规范统一，鱼情稳定，是竞技钓友的练兵场。',
     ponds: [
       { id: 'v6p1', name: '竞技一号塘', type: '竞技', price: 100, spots: [{ id: 'v6p1s1', no: 'A1', status: '空闲', price: 100 }, { id: 'v6p1s2', no: 'A2', status: '已预约', price: 100 }, { id: 'v6p1s3', no: 'A3', status: '空闲', price: 100 }, { id: 'v6p1s4', no: 'A4', status: '使用中', price: 100 }, { id: 'v6p1s5', no: 'A5', status: '空闲', price: 100 }] },
       { id: 'v6p2', name: '竞技二号塘', type: '竞技', price: 80, spots: [{ id: 'v6p2s1', no: 'B1', status: '空闲', price: 80 }, { id: 'v6p2s2', no: 'B2', status: '空闲', price: 80 }, { id: 'v6p2s3', no: 'B3', status: '已预约', price: 80 }, { id: 'v6p2s4', no: 'B4', status: '空闲', price: 80 }] }
     ] },
-  { id: 'v7', name: '星河湾夜钓场', city: '厦门', type: '休闲', address: '厦门市翔安区星河湾路33号', distance: '11.4km', price: 70, fish: ['鲫鱼', '鲤鱼', '黑鱼'], rating: 4.6, spotCount: 26, phone: '13112345678', emoji: '🌙', color: '#3B4A8C', ownerId: 'u5', intro: '主打夜钓的钓场，灯光设备齐全，夜间鱼口活跃，夜钓草鱼、黑鱼出鱼率高，营业至凌晨两点。',
+  { id: 'v7', name: '星河湾夜钓场', city: '厦门', type: '休闲', address: '厦门市翔安区星河湾路33号', distance: '11.4km', price: 70, fish: ['鲫鱼', '鲤鱼', '黑鱼'], rating: 4.6, spotCount: 26, phone: '13112345678', emoji: '🌙', color: '#3B4A8C', ownerId: 'u6', latitude: 24.658, longitude: 118.262, intro: '主打夜钓的钓场，灯光设备齐全，夜间鱼口活跃，夜钓草鱼、黑鱼出鱼率高，营业至凌晨两点。',
     ponds: [
       { id: 'v7p1', name: '夜钓塘', type: '夜钓', price: 70, spots: [{ id: 'v7p1s1', no: 'A1', status: '空闲', price: 70 }, { id: 'v7p1s2', no: 'A2', status: '已预约', price: 70 }, { id: 'v7p1s3', no: 'A3', status: '空闲', price: 70 }, { id: 'v7p1s4', no: 'A4', status: '使用中', price: 70 }] },
       { id: 'v7p2', name: '欢乐塘', type: '休闲', price: 60, spots: [{ id: 'v7p2s1', no: 'B1', status: '空闲', price: 60 }, { id: 'v7p2s2', no: 'B2', status: '空闲', price: 60 }, { id: 'v7p2s3', no: 'B3', status: '已预约', price: 60 }] }
     ] },
-  { id: 'v8', name: '望月湖垂钓基地', city: '武汉', type: '水库', address: '武汉市黄陂区望月湖路18号', distance: '18.9km', price: 90, fish: ['鲫鱼', '草鱼', '鲤鱼'], rating: 4.7, spotCount: 34, phone: '13212345678', emoji: '🌕', color: '#117864', ownerId: 'u5', intro: '武汉近郊大型垂钓基地，湖面开阔，鱼种丰富，草鱼、青鱼个体大，配套停车场和餐厅，适合长途出钓。',
+  { id: 'v8', name: '望月湖垂钓基地', city: '武汉', type: '水库', address: '武汉市黄陂区望月湖路18号', distance: '18.9km', price: 90, fish: ['鲫鱼', '草鱼', '鲤鱼'], rating: 4.7, spotCount: 34, phone: '13212345678', emoji: '🌕', color: '#117864', ownerId: 'u6', latitude: 30.882, longitude: 114.348, intro: '武汉近郊大型垂钓基地，湖面开阔，鱼种丰富，草鱼、青鱼个体大，配套停车场和餐厅，适合长途出钓。',
     ponds: [
       { id: 'v8p1', name: '大湖区', type: '水库', price: 90, spots: [{ id: 'v8p1s1', no: 'A1', status: '空闲', price: 90 }, { id: 'v8p1s2', no: 'A2', status: '已预约', price: 90 }, { id: 'v8p1s3', no: 'A3', status: '空闲', price: 90 }, { id: 'v8p1s4', no: 'A4', status: '空闲', price: 90 }, { id: 'v8p1s5', no: 'A5', status: '使用中', price: 90 }] },
       { id: 'v8p2', name: '小湖区', type: '水库', price: 70, spots: [{ id: 'v8p2s1', no: 'B1', status: '空闲', price: 70 }, { id: 'v8p2s2', no: 'B2', status: '空闲', price: 70 }, { id: 'v8p2s3', no: 'B3', status: '已预约', price: 70 }] }
@@ -89,32 +89,32 @@ const venues = [
 // area：公开显示的大致区域；exactVisible 为 true 时才显示精确位置（仅钓位主人/授权好友可见）
 // isBanned：禁钓区/保护区，不可前往；isPrivate：私人水域，需经主人同意
 const wildSpots = [
-  { id: 'w1', name: '九龙江畔老钓位', waterType: '河流', city: '厦门', area: '厦门·长泰附近', exactVisible: false, isBanned: false, isPrivate: false, likes: 86, visits: 342, reports: [
+  { id: 'w1', name: '九龙江畔老钓位', waterType: '河流', city: '厦门', latitude: 24.618, longitude: 117.752, area: '厦门·长泰附近', exactVisible: false, isBanned: false, isPrivate: false, likes: 86, visits: 342, reports: [
     { id: 'wr1', user: '老王爱钓鱼', date: '2026-11-28', fish: '鲫鱼', weight: '0.5斤', bait: '蚯蚓', depth: '2米', method: '台钓' },
     { id: 'wr2', user: '台钓老炮儿', date: '2026-11-27', fish: '鲤鱼', weight: '1.8斤', bait: '玉米粒', depth: '2.5米', method: '台钓' }
   ] },
-  { id: 'w2', name: '集美水库北岸', waterType: '水库', city: '厦门', area: '厦门·集美附近', exactVisible: false, isBanned: false, isPrivate: false, likes: 124, visits: 518, reports: [
+  { id: 'w2', name: '集美水库北岸', waterType: '水库', city: '厦门', latitude: 24.603, longitude: 118.098, area: '厦门·集美附近', exactVisible: false, isBanned: false, isPrivate: false, likes: 124, visits: 518, reports: [
     { id: 'wr3', user: '渔乐圈阿强', date: '2026-11-28', fish: '草鱼', weight: '3.5斤', bait: '嫩玉米', depth: '3米', method: '台钓' },
     { id: 'wr4', user: '爆护小能手', date: '2026-11-26', fish: '鲫鱼', weight: '0.7斤', bait: '红虫', depth: '1.8米', method: '台钓' },
     { id: 'wr5', user: '夜钓小王子', date: '2026-11-25', fish: '鲤鱼', weight: '2.2斤', bait: '发酵玉米', depth: '3米', method: '夜钓' }
   ] },
-  { id: 'w3', name: '筼筜湖东岸晨钓点', waterType: '湖泊', city: '厦门', area: '厦门·思明附近', exactVisible: true, isBanned: false, isPrivate: false, likes: 67, visits: 203, reports: [
+  { id: 'w3', name: '筼筜湖东岸晨钓点', waterType: '湖泊', city: '厦门', latitude: 24.482, longitude: 118.092, area: '厦门·思明附近', exactVisible: true, isBanned: false, isPrivate: false, likes: 67, visits: 203, reports: [
     { id: 'wr6', user: '钓友老陈', date: '2026-11-28', fish: '鲫鱼', weight: '0.4斤', bait: '面饵', depth: '1.5米', method: '台钓' }
   ] },
-  { id: 'w4', name: '同安野塘', waterType: '野塘', city: '厦门', area: '厦门·同安附近', exactVisible: false, isBanned: false, isPrivate: false, likes: 45, visits: 156, reports: [
+  { id: 'w4', name: '同安野塘', waterType: '野塘', city: '厦门', latitude: 24.738, longitude: 118.132, area: '厦门·同安附近', exactVisible: false, isBanned: false, isPrivate: false, likes: 45, visits: 156, reports: [
     { id: 'wr7', user: '钓鲫小仙女', date: '2026-11-27', fish: '鲫鱼', weight: '0.3斤', bait: '红虫', depth: '1.2米', method: '台钓' }
   ] },
-  { id: 'w5', name: '汀溪水库大坝', waterType: '水库', city: '厦门', area: '厦门·同安附近', exactVisible: false, isBanned: false, isPrivate: false, likes: 98, visits: 421, reports: [
+  { id: 'w5', name: '汀溪水库大坝', waterType: '水库', city: '厦门', latitude: 24.788, longitude: 118.182, area: '厦门·同安附近', exactVisible: false, isBanned: false, isPrivate: false, likes: 98, visits: 421, reports: [
     { id: 'wr8', user: '草鱼终结者', date: '2026-11-28', fish: '草鱼', weight: '4.2斤', bait: '嫩玉米', depth: '4米', method: '台钓' },
     { id: 'wr9', user: '老王爱钓鱼', date: '2026-11-27', fish: '鲤鱼', weight: '2.6斤', bait: '酒米', depth: '3.5米', method: '台钓' }
   ] },
-  { id: 'w6', name: '大帽山溪流保护区段', waterType: '河流', city: '厦门', area: '厦门·翔安附近', exactVisible: false, isBanned: true, isPrivate: false, likes: 12, visits: 34, reports: [
+  { id: 'w6', name: '大帽山溪流保护区段', waterType: '河流', city: '厦门', latitude: 24.682, longitude: 118.298, area: '厦门·翔安附近', exactVisible: false, isBanned: true, isPrivate: false, likes: 12, visits: 34, reports: [
     { id: 'wr10', user: '台钓老炮儿', date: '2026-11-20', fish: '鲫鱼', weight: '0.3斤', bait: '蚯蚓', depth: '1米', method: '台钓' }
   ] },
-  { id: 'w7', name: '马銮湾野塘', waterType: '野塘', city: '厦门', area: '厦门·海沧附近', exactVisible: false, isBanned: false, isPrivate: true, likes: 33, visits: 89, reports: [
+  { id: 'w7', name: '马銮湾野塘', waterType: '野塘', city: '厦门', latitude: 24.528, longitude: 118.018, area: '厦门·海沧附近', exactVisible: false, isBanned: false, isPrivate: true, likes: 33, visits: 89, reports: [
     { id: 'wr11', user: '夜钓小王子', date: '2026-11-26', fish: '黑鱼', weight: '1.9斤', bait: '泥鳅', depth: '1.5米', method: '路亚' }
   ] },
-  { id: 'w8', name: '光明水库西岸', waterType: '水库', city: '深圳', area: '深圳·光明附近', exactVisible: false, isBanned: false, isPrivate: false, likes: 112, visits: 476, reports: [
+  { id: 'w8', name: '光明水库西岸', waterType: '水库', city: '深圳', latitude: 22.782, longitude: 113.948, area: '深圳·光明附近', exactVisible: false, isBanned: false, isPrivate: false, likes: 112, visits: 476, reports: [
     { id: 'wr12', user: '渔乐圈阿强', date: '2026-11-28', fish: '鲤鱼', weight: '3.1斤', bait: '玉米粒', depth: '2.8米', method: '台钓' },
     { id: 'wr13', user: '城市夜钓客', date: '2026-11-27', fish: '鲫鱼', weight: '0.6斤', bait: '红虫', depth: '2米', method: '夜钓' }
   ] }

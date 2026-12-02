@@ -43,7 +43,7 @@
 
   <view class="card product-card" wx:for="{{filtered}}" wx:key="id">
     <view class="product-row">
-      <view class="product-emoji" style="background:{{item.color}}">{{item.emoji}}</view>
+      <view class="product-emoji" style="background:{{item.color}}" bindtap="previewProduct" data-index="{{index}}">{{item.emoji}}</view>
       <view class="product-info">
         <view class="row-name">{{item.name}}</view>
         <view class="text-secondary">

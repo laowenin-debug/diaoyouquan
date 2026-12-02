@@ -39,9 +39,22 @@ function visibilityLabel(vis) {
   return '公开';
 }
 
+// 点开放大：wx.previewImage 封装，供各处图片点击调用（其他组按此签名调用）。
+// current：当前要显示的图片地址；urls：可左右滑动的全部图片地址。
+// 空值/非字符串会被过滤；没有可用图片时静默返回，不弹错。
+function previewImages(current, urls) {
+  var list = (urls || []).filter(function (u) { return typeof u === 'string' && u; });
+  if (!list.length) return;
+  var cur = list.indexOf(current) >= 0 ? current : list[0];
+  try {
+    wx.previewImage({ current: cur, urls: list });
+  } catch (e) {}
+}
+
 module.exports = {
   formatTime: formatTime,
   fishingIndexText: fishingIndexText,
   canView: canView,
-  visibilityLabel: visibilityLabel
+  visibilityLabel: visibilityLabel,
+  previewImages: previewImages
 };

@@ -1,3 +1,9 @@
+<map id="spotsMap" class="spots-map" latitude="{{latitude}}" longitude="{{longitude}}" scale="{{scale}}" markers="{{markers}}" show-location="{{true}}" bindmarkertap="onMarkerTap"></map>
+<view class="map-bar">
+  <view class="btn-locate" bindtap="onLocateTap">📍 回到我的位置</view>
+  <text class="map-hint">点标记查看详情；🚫禁钓区请勿前往，🔒私人水域需经主人同意</text>
+</view>
+
 <view class="filter-row">
   <text wx:for="{{waterTypes}}" wx:key="index" class="chip {{waterType === item ? 'chip-active' : ''}}" bindtap="onWaterTap" data-type="{{item}}">{{item}}</text>
 </view>

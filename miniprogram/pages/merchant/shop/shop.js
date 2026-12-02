@@ -1,4 +1,6 @@
 const mock = require('../../../utils/mock.js');
+const myVenues = require('../myVenues.js');
+const util = require('../../../utils/util.js');
 
 const CATEGORIES = ['全部', '鱼竿', '鱼线', '鱼饵', '钓箱', '配件'];
 const FORM_CATS = ['鱼竿', '鱼线', '鱼饵', '钓箱', '配件'];
@@ -41,15 +43,27 @@ Page({
   },
 
   loadData() {
+    var self = this;
+    // 商品与钓场都按商户隔离：先按 mock 兜底（ownerId 过滤）同步渲染，
+    // 再用接口的自家钓场覆盖；接口失败时 loadMyVenues 内部已回落 mock。
+    this.renderData(myVenues.filterMockVenues(mock.venues));
+    myVenues.loadMyVenues().then(function (venues) {
+      self.renderData(venues || []);
+    });
+  },
+
+  renderData(venues) {
     var ctx = this.getCtx();
     var products = (ctx.g.products && ctx.g.products.length ? ctx.g.products : mock.products).slice();
-    var venues = (ctx.g.venues && ctx.g.venues.length ? ctx.g.venues : mock.venues);
+    // 只显示自己商户的商品：按商品 venueId 落在自家钓场内过滤；后端商户接口
+    // 已隔离返回的商品不带 venueId，直接保留。
+    products = myVenues.filterByMyVenues(products, venues);
     var orders = (ctx.g.orders && ctx.g.orders.length ? ctx.g.orders : mock.orders).slice();
     var venueMap = {};
     venues.forEach(function (v) { venueMap[v.id] = v.name; });
     products.forEach(function (p) {
       if (typeof p.onSale === 'undefined') { p.onSale = true; }
-      p.venueName = venueMap[p.venueId] || '';
+      p.venueName = venueMap[p.venueId] || p.venueName || '';
     });
     this.setData({
       products: products,
@@ -58,6 +72,20 @@ Page({
       venueNames: venues.map(function (v) { return v.name; })
     });
     this.applyFilter();
+  },
+
+  // 商品图片点开放大（B 组 util.previewImages）：有真实图片地址才预览，
+  // 只有 emoji 占位图的商品静默返回，不弹错。
+  previewProduct(e) {
+    var idx = Number(e.currentTarget.dataset.index);
+    var p = this.data.filtered[idx];
+    if (!p) { return; }
+    var urls = [];
+    if (p.image) { urls.push(p.image); }
+    (p.images || []).forEach(function (u) {
+      if (typeof u === 'string' && u) { urls.push(u); }
+    });
+    util.previewImages(urls[0] || '', urls);
   },
 
   applyFilter() {

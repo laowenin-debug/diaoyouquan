@@ -74,6 +74,9 @@ def serialize_wild_spot(spot, viewer_id: str | None, friend_ids: set | None = No
         "water_type": getattr(spot, "water_type", None),
         "city": getattr(spot, "city", None),
         "area": getattr(spot, "area", None),
+        # 地图坐标是“大致区域”中心（公开可见），精确位置仍由 exact_location 按可见性控制
+        "latitude": getattr(spot, "latitude", None),
+        "longitude": getattr(spot, "longitude", None),
         "exact_location": exact_location,
         "visibility": visibility,
         "exact_visible": bool(stored_exact_visible),

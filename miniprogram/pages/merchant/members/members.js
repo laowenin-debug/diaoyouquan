@@ -1,4 +1,5 @@
 const mock = require('../../../utils/mock.js');
+const myVenues = require('../myVenues.js');
 const LEVELS = ['普通', '银卡', '金卡', '钻石'];
 
 Page({
@@ -56,7 +57,7 @@ Page({
     }
     const c = this.data.customers.find(function (x) { return x.id === id; });
     const app = getApp();
-    const bookings = (app.globalData.bookings && app.globalData.bookings.length) ? app.globalData.bookings : mock.bookings;
+    const bookings = (app.globalData.bookings && app.globalData.bookings.length) ? app.globalData.bookings : myVenues.filterByMyVenues(mock.bookings, myVenues.filterMockVenues(mock.venues));
     const history = bookings.filter(function (b) { return b.customer === (c && c.name); });
     this.setData({ expandedId: id, history: history });
   },

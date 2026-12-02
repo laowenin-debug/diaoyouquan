@@ -1,4 +1,5 @@
 const mock = require('../../../utils/mock.js');
+const myVenues = require('../myVenues.js');
 const TODAY = '2026-11-28';
 const MONTH = '2026-11';
 const IN_CATS = ['钓位收入', '会员消费', '餐饮收入', '渔具销售', '其他收入'];
@@ -29,7 +30,7 @@ Page({
     const app = getApp();
     const g = app.globalData;
     const ledger = (g.ledger && g.ledger.length) ? g.ledger : mock.ledger;
-    const bookings = (g.bookings && g.bookings.length) ? g.bookings : mock.bookings;
+    const bookings = (g.bookings && g.bookings.length) ? g.bookings : myVenues.filterByMyVenues(mock.bookings, myVenues.filterMockVenues(mock.venues));
     const sorted = ledger.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
     let todayIncome = 0;
     let todayExpense = 0;

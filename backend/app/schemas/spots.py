@@ -18,6 +18,8 @@ class WildSpotCreate(BaseModel):
     city: str
     area: str
     exact_location: str | None = None
+    latitude: float | None = None  # 大致区域中心（gcj02），地图用
+    longitude: float | None = None
     visibility: Visibility = "public"
     exact_visible: bool = False
     is_banned: bool = False
@@ -33,6 +35,8 @@ class WildSpotUpdate(BaseModel):
     city: str | None = None
     area: str | None = None
     exact_location: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
     visibility: Visibility | None = None
     exact_visible: bool | None = None
     is_banned: bool | None = None
@@ -57,6 +61,9 @@ class WildSpotOut(BaseModel):
     is_private: bool
     likes: int
     visits: int
+    # 经纬度（gcj02）：v2.2 新增，可空
+    latitude: float | None = None
+    longitude: float | None = None
     created_at: datetime
     updated_at: datetime
 

@@ -1,4 +1,5 @@
 const mock = require('../../../utils/mock.js');
+const myVenues = require('../myVenues.js');
 
 Page({
   data: {
@@ -16,7 +17,7 @@ Page({
   loadData() {
     const app = getApp();
     const g = app.globalData;
-    const bookings = (g.bookings && g.bookings.length) ? g.bookings : mock.bookings;
+    const bookings = (g.bookings && g.bookings.length) ? g.bookings : myVenues.filterByMyVenues(mock.bookings, myVenues.filterMockVenues(mock.venues));
     const counts = { '全部': bookings.length };
     this.data.filters.forEach(function (f) {
       if (f !== '全部') {

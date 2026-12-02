@@ -19,11 +19,13 @@ from app.models import (
     Customer,
     LedgerEntry,
     Merchant,
+    Pond,
     Product,
     Staff,
     StockingRecord,
     User,
     Venue,
+    VenueSpot,
 )
 from app.schemas import (
     CustomerCreate,
@@ -32,12 +34,15 @@ from app.schemas import (
     CompetitionOut,
     LedgerEntryCreate,
     LedgerEntryOut,
+    PondOut,
     ProductOut,
     StaffCreate,
     StaffOut,
     StaffUpdate,
     StockingRecordCreate,
     StockingRecordOut,
+    VenueOut,
+    VenueSpotOut,
 )
 from app.services.dashboard import get_dashboard
 
@@ -55,6 +60,25 @@ def _venue_ids(db: Session, merchant: Merchant) -> list[str]:
     ]
 
 
+def _venue_detail(db: Session, venue: Venue) -> dict:
+    """钓场详情拼装：VenueOut + ponds/spots，与 /venues/{id} 同款（该接口
+    暂无 VenueDetailOut schema，见 venues.py）。工作台统计空闲钓位需要 ponds，
+    所以本商户钓场列表也带详情返回。"""
+    result = VenueOut.model_validate(venue, from_attributes=True).model_dump()
+    ponds = db.query(Pond).filter(Pond.venue_id == venue.id).all()
+    pond_list = []
+    for pond in ponds:
+        pond_data = PondOut.model_validate(pond, from_attributes=True).model_dump()
+        spots = db.query(VenueSpot).filter(VenueSpot.pond_id == pond.id).all()
+        pond_data["spots"] = [
+            VenueSpotOut.model_validate(s, from_attributes=True).model_dump()
+            for s in spots
+        ]
+        pond_list.append(pond_data)
+    result["ponds"] = pond_list
+    return result
+
+
 @router.get("/dashboard")
 def dashboard(
     date: str | None = None,
@@ -64,6 +88,24 @@ def dashboard(
     """经营仪表盘：调 services.get_dashboard；today 默认当天，可传 ?date=。"""
     today = date or datetime.date.today().isoformat()
     return get_dashboard(db, merchant.id, today)
+
+
+@router.get("/venues")
+def list_my_venues(
+    db: Session = Depends(get_db),
+    merchant: Merchant = Depends(get_current_merchant),
+):
+    """本商户名下钓场（商户隔离）：只返回 merchant_id == 当前商户的钓场，
+    每项为 VenueOut 字段 + ponds/spots（与 /venues/{id} 详情同款拼装，
+    供工作台按自家钓场统计空闲钓位）。venueOwner 按登录账号取商户；
+    admin 需传 ?merchant_id= 指定商户，其余角色 403（见 get_current_merchant）。"""
+    venues = (
+        db.query(Venue)
+        .filter(Venue.merchant_id == merchant.id)
+        .order_by(Venue.created_at)
+        .all()
+    )
+    return [_venue_detail(db, v) for v in venues]
 
 
 @router.get("/bookings")

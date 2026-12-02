@@ -1,4 +1,5 @@
 const mock = require('../../../utils/mock.js');
+const myVenues = require('../myVenues.js');
 
 const ROLES = ['收银员', '管理员', '普通员工'];
 
@@ -35,9 +36,17 @@ Page({
   },
 
   loadData() {
+    var self = this;
+    // 员工归属钓场选择器只列自家钓场（接口 GET /merchant/venues，失败回落 mock 按 ownerId 过滤）
+    this.renderData(myVenues.filterMockVenues(mock.venues));
+    myVenues.loadMyVenues().then(function (venues) {
+      self.renderData(venues || []);
+    });
+  },
+
+  renderData(venues) {
     var ctx = this.getCtx();
     var staff = (ctx.g.staff && ctx.g.staff.length ? ctx.g.staff : mock.staff).slice();
-    var venues = (ctx.g.venues && ctx.g.venues.length ? ctx.g.venues : mock.venues);
     staff.forEach(function (s) {
       s.roleIdx = ROLES.indexOf(s.role);
       if (s.roleIdx < 0) { s.roleIdx = 2; }

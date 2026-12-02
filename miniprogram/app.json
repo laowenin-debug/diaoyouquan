@@ -72,5 +72,10 @@
     "navigationBarBackgroundColor": "#0F5F5C",
     "navigationBarTextStyle": "white",
     "navigationBarTitleText": "钓友圈"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于显示附近钓点和定位天气"
+    }
   }
 }
