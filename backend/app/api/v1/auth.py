@@ -105,7 +105,6 @@ def wechat_login(payload: WechatLoginIn, db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=502, detail=f"微信登录服务请求失败：{type(exc).__name__}: {exc}"[:300]
         )
-    data = resp.json()
     if data.get("errcode"):
         raise HTTPException(
             status_code=400, detail=f"微信登录失败：{data.get('errmsg', '')}"
