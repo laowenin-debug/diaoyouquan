@@ -31,6 +31,8 @@ App({
     role: '钓友',
     // 管理员开关（模拟数据：钓友老陈为管理员）
     isAdmin: true,
+    // 小程序内标题（默认“钓友圈”；平台设置里管理员可改，启动时从后端读）
+    appName: '钓友圈',
     // 购物车：[{ id: 商品id, qty: 数量 }]
     cart: [],
     // 我发布的动态/鱼情/钓位：发布页提交后写入，首页 onShow 时拼到动态流最前面
@@ -91,6 +93,17 @@ App({
       }
     } catch (e) { console.warn('[api] cloud init 失败，走 VPS 回落', e); }
     var self = this;
+    // v2.3：启动时读平台设置的小程序内标题，读到就同步导航栏标题；读不到用默认“钓友圈”。
+    try {
+      if (typeof api.getAppName === 'function') {
+        api.getAppName().then(function (name) {
+          if (name) {
+            self.globalData.appName = name;
+            try { wx.setNavigationBarTitle({ title: name }); } catch (e) {}
+          }
+        });
+      }
+    } catch (e) { console.warn('[app] 读小程序标题失败，用默认', e); }
     try {
       api.syncAll(self).then(function (r) {
         // 同步结果存在 globalData.apiStatus / apiSyncedAt；失败明细打日志，不弹用户

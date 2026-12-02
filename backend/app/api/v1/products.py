@@ -10,10 +10,16 @@ import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.permissions import get_current_merchant, get_current_user
+from app.core.permissions import (
+    get_current_merchant,
+    get_current_user,
+    get_optional_merchant,
+    require_merchant,
+)
 from app.models import Merchant, PaymentRecord, Product, ProductOrder, User, Venue
 from app.schemas import (
     PaymentRecordOut,
@@ -141,16 +147,23 @@ def update_order_status(
     order_id: str,
     payload: StatusIn,
     db: Session = Depends(get_db),
-    merchant: Merchant = Depends(get_current_merchant),
+    merchant: Merchant | None = Depends(get_optional_merchant),
     current_user: User = Depends(get_current_user),
 ):
-    """商户改商品订单状态。"""
+    """商户改商品订单状态；平台管理员可改任意商户的订单。
+
+    注：原实现在 handler 内已写 admin 放行，但 get_current_merchant
+    依赖会先要求管理员传 merchant_id，导致不带参数的管理员调用在依赖
+    层就 403；改为 optional 商户依赖后放行才真正生效。
+    """
     _check_writable(current_user)
     order = db.query(ProductOrder).filter(ProductOrder.id == order_id).first()
     if order is None:
         raise HTTPException(status_code=404, detail="订单不存在")
-    if order.merchant_id != merchant.id and current_user.role != "admin":
-        raise HTTPException(status_code=403, detail="只能操作本商户的订单")
+    if current_user.role != "admin":
+        merchant = require_merchant(merchant)
+        if order.merchant_id != merchant.id:
+            raise HTTPException(status_code=403, detail="只能操作本商户的订单")
     order.status = payload.status
     db.commit()
     db.refresh(order)
@@ -204,13 +217,14 @@ def update_product(
     product_id: str,
     payload: ProductUpdate,
     db: Session = Depends(get_db),
-    merchant: Merchant = Depends(get_current_merchant),
+    merchant: Merchant | None = Depends(get_optional_merchant),
     current_user: User = Depends(get_current_user),
 ):
-    """商户改商品。"""
+    """商户改商品；平台管理员可改任意商品。"""
     _check_writable(current_user)
     product = _get_product_or_404(db, product_id)
-    _check_own_product(product, merchant)
+    if current_user.role != "admin":
+        _check_own_product(product, require_merchant(merchant))
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(product, field, value)
     db.commit()
@@ -222,15 +236,26 @@ def update_product(
 def delete_product(
     product_id: str,
     db: Session = Depends(get_db),
-    merchant: Merchant = Depends(get_current_merchant),
+    merchant: Merchant | None = Depends(get_optional_merchant),
     current_user: User = Depends(get_current_user),
 ):
-    """商户删商品。"""
+    """商户删商品；平台管理员可删任意商品。
+
+    外键说明：ProductOrder.product_id 无 ondelete 级联，商品已有订单时
+    不删，返回 409 明示；未预见的关联引用由 IntegrityError 兜底转 409。
+    """
     _check_writable(current_user)
     product = _get_product_or_404(db, product_id)
-    _check_own_product(product, merchant)
+    if current_user.role != "admin":
+        _check_own_product(product, require_merchant(merchant))
+    if db.query(ProductOrder).filter(ProductOrder.product_id == product.id).count():
+        raise HTTPException(status_code=409, detail="该商品已有订单，无法删除")
     db.delete(product)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="该商品仍有关联记录，无法删除")
     return {"deleted": True, "product_id": product_id}
 
 

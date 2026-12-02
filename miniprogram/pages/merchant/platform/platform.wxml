@@ -3,6 +3,8 @@
     <text>🛡️ 平台管理演示：正式版由服务端角色校验与审计日志保障。</text>
   </view>
 
+  <navigator class="card" url="/pages/merchant/platform/venue-apps/venue-apps" hover-class="none"><view class="form-row"><text class="row-name">新钓场申请审核</text><text>›</text></view></navigator>
+
   <view class="section-title">商户入驻审核</view>
   <view class="card" wx:for="{{applications}}" wx:key="name">
     <view class="form-row">
@@ -64,6 +66,55 @@
     <view class="btn-line">
       <button class="btn-mini amber" data-id="{{item.id}}" bindtap="toggleMute">{{item.muted ? '取消禁言' : '禁言'}}</button>
       <button class="btn-mini danger" data-id="{{item.id}}" bindtap="toggleBan">{{item.banned ? '取消拉黑' : '拉黑'}}</button>
+    </view>
+  </view>
+
+  <view class="section-title">数据管理</view>
+  <view class="card note-card">
+    <text>管理员可查看、修改、删除全部钓场、野钓点、动态、商品；写操作由服务端按管理员角色校验，非管理员会收到无权限提示。</text>
+  </view>
+  <view class="admin-tabs">
+    <button wx:for="{{adminTabs}}" wx:key="key" data-tab="{{item.key}}" bindtap="switchAdminTab" class="admin-tab {{adminTab === item.key ? 'active' : ''}}">{{item.label}}</button>
+  </view>
+  <view class="text-secondary admin-error" wx:if="{{adminError}}">{{adminError}}</view>
+  <view class="text-secondary" wx:if="{{adminLoading}}">加载中…</view>
+
+  <view class="card edit-panel" wx:if="{{editing}}">
+    <view class="edit-title">修改：{{editing.title}}</view>
+    <view wx:for="{{editFields}}" wx:key="key" class="edit-field">
+      <text class="text-secondary">{{item.label}}</text>
+      <input class="form-input" type="{{item.type || 'text'}}" data-field="{{item.key}}" value="{{editForm[item.key]}}" bindinput="onEditInput" placeholder="请输入{{item.label}}" />
+    </view>
+    <view class="btn-line">
+      <button class="btn-mini" bindtap="saveAdminEdit">保存</button>
+      <button class="btn-mini danger" bindtap="cancelEditAdmin">取消</button>
+    </view>
+  </view>
+
+  <view class="card" wx:for="{{adminCurrentList}}" wx:key="id">
+    <view class="form-row">
+      <text class="row-name">{{item._title}}</text>
+      <text class="tag" wx:if="{{item.status}}">{{item.status}}</text>
+      <text class="tag tag-amber" wx:if="{{item.visibility && item.visibility !== 'public'}}">{{item.visibility}}</text>
+    </view>
+    <view class="text-secondary">{{item._sub}}</view>
+    <view class="btn-line">
+      <button class="btn-mini" data-kind="{{adminTab}}" data-id="{{item.id}}" bindtap="viewAdminItem">查看</button>
+      <button class="btn-mini amber" data-kind="{{adminTab}}" data-id="{{item.id}}" bindtap="startEditAdmin">修改</button>
+      <button class="btn-mini danger" data-kind="{{adminTab}}" data-id="{{item.id}}" bindtap="deleteAdminItem">删除</button>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!adminLoading && !adminCurrentList.length}}">暂无数据</view>
+
+  <view class="section-title">平台设置</view>
+  <view class="card">
+    <view class="form-row">
+      <text class="row-name">小程序名称</text>
+    </view>
+    <view class="text-secondary">首页和导航栏显示的名字，改完立即生效，不用重新发布小程序。</view>
+    <input class="form-input" type="text" value="{{appNameSetting}}" bindinput="onAppNameInput" placeholder="例如：钓友圈" maxlength="20" />
+    <view class="btn-line">
+      <button class="btn-mini" bindtap="saveAppName" disabled="{{appNameSaving}}">{{appNameSaving ? '保存中…' : '保存'}}</button>
     </view>
   </view>
 </view>

@@ -31,8 +31,19 @@ def _get_spot_or_404(db: Session, spot_id: str) -> WildSpot:
 
 
 def _check_can_view(spot: WildSpot, viewer: User, friend_ids: set) -> None:
+    if viewer.role == "admin":
+        return
     if not can_view(spot.visibility, spot.user_id, viewer.id, friend_ids):
         raise HTTPException(status_code=403, detail="无权查看该钓位")
+
+
+def _serialize_for_viewer(spot: WildSpot, viewer: User, friend_ids: set) -> dict:
+    """管理员看全部数据：精确位置也不置空（与 posts 的管理员可见规则一致）。"""
+    data = serialize_wild_spot(spot, viewer.id, friend_ids)
+    if viewer.role == "admin":
+        data["exact_location"] = spot.exact_location
+        data["exact_visible"] = True
+    return data
 
 
 @router.get("/")
@@ -59,10 +70,11 @@ def list_wild_spots(
     visible = [
         spot
         for spot in q.all()
-        if can_view(spot.visibility, spot.user_id, current_user.id, friend_ids)
+        if current_user.role == "admin"
+        or can_view(spot.visibility, spot.user_id, current_user.id, friend_ids)
     ]
     page = visible[skip : skip + limit]
-    return [serialize_wild_spot(spot, current_user.id, friend_ids) for spot in page]
+    return [_serialize_for_viewer(spot, current_user, friend_ids) for spot in page]
 
 
 @router.get("/{spot_id}")
@@ -74,7 +86,7 @@ def get_wild_spot(
     spot = _get_spot_or_404(db, spot_id)
     friend_ids = get_friend_ids(db, current_user.id)
     _check_can_view(spot, current_user, friend_ids)
-    return serialize_wild_spot(spot, current_user.id, friend_ids)
+    return _serialize_for_viewer(spot, current_user, friend_ids)
 
 
 @router.post("/", response_model=WildSpotOut, status_code=201)
@@ -102,10 +114,10 @@ def update_wild_spot(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """仅钓位主人可改。"""
+    """仅钓位主人可改；平台管理员可改任意钓位。"""
     _check_writable(current_user)
     spot = _get_spot_or_404(db, spot_id)
-    if spot.user_id != current_user.id:
+    if spot.user_id != current_user.id and current_user.role != "admin":
         raise HTTPException(status_code=403, detail="只能修改自己发布的钓位")
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(spot, field, value)
@@ -120,10 +132,10 @@ def delete_wild_spot(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """仅钓位主人可删（连同其鱼情报告一并删除）。"""
+    """仅钓位主人可删（连同其鱼情报告一并删除）；平台管理员可删任意钓位。"""
     _check_writable(current_user)
     spot = _get_spot_or_404(db, spot_id)
-    if spot.user_id != current_user.id:
+    if spot.user_id != current_user.id and current_user.role != "admin":
         raise HTTPException(status_code=403, detail="只能删除自己发布的钓位")
     db.query(FishReport).filter(FishReport.spot_id == spot.id).delete(
         synchronize_session=False

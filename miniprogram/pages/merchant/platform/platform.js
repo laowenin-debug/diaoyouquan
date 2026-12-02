@@ -1,5 +1,9 @@
 const mock = require('../../../utils/mock.js');
 const api = require('../../../utils/api.js');
+// v2.3 C 组：管理员数据管理端调用（钓场/野钓点/动态/商品的改删）。
+// 入口门禁按现有方式保持：在「我的」页只有 role === '平台管理员' ||
+// isAdmin 时才显示平台管理入口；写操作一律由服务端按 token 的 role 校验。
+const admin = require('../../../utils/admin.js');
 
 const DEFAULT_APPS = [
   { name: '星河湾夜钓场', applicant: '王老板', phone: '13112345678', date: '2026-11-28', status: '待审核' },
@@ -13,15 +17,38 @@ Page({
     pendingClubs: [],
     passedClubCount: 0,
     appeals: [],
-    users: []
+    users: [],
+    // v2.3 C 组：数据管理（管理员可查看/修改/删除全部数据）
+    adminTabs: [
+      { key: 'venues', label: '钓场' },
+      { key: 'wildSpots', label: '野钓点' },
+      { key: 'posts', label: '动态' },
+      { key: 'products', label: '商品' }
+    ],
+    adminTab: 'venues',
+    adminVenues: [],
+    adminWildSpots: [],
+    adminPosts: [],
+    adminProducts: [],
+    adminCurrentList: [],
+    adminLoading: false,
+    adminError: '',
+    editing: null,
+    editFields: [],
+    editForm: {},
+    // v2.3：平台设置——小程序内标题（管理员可改）
+    appNameSetting: '钓友圈',
+    appNameSaving: false
   },
 
   onLoad() {
     this.loadData();
+    this.loadAppName();
   },
 
   onShow() {
     this.loadData();
+    this.loadAppName();
   },
 
   getCtx() {
@@ -62,6 +89,298 @@ Page({
     } else {
       finish(null);
     }
+    this.loadAdminData();
+  },
+
+  // ---- v2.3 C 组：数据管理 ----
+  // 服务端列表成功则用服务端数据；拉取失败（未登录/非管理员/网络问题）
+  // 记一条 adminError，并回落到本地 mock 数据仅作展示，改删仍走服务端
+  // 校验，失败会弹 toast，不会静默改本地假数据。
+  loadAdminData() {
+    var ctx = this.getCtx();
+    var self = this;
+    this.setData({ adminLoading: true, adminError: '' });
+    var applyLists = function (lists) {
+      var venues = self._withAdminDisplay(lists.venues || [], 'venues');
+      var wildSpots = self._withAdminDisplay(lists.wildSpots || [], 'wildSpots');
+      var posts = self._withAdminDisplay(lists.posts || [], 'posts');
+      var products = self._withAdminDisplay(lists.products || [], 'products');
+      self.setData({
+        adminVenues: venues,
+        adminWildSpots: wildSpots,
+        adminPosts: posts,
+        adminProducts: products,
+        adminCurrentList: self._adminListByTab(self.data.adminTab, {
+          venues: venues, wildSpots: wildSpots, posts: posts, products: products
+        }),
+        adminLoading: false
+      });
+    };
+    if (!api.USE_API) {
+      applyLists(this._adminFallbackLists(ctx));
+      return;
+    }
+    Promise.all([
+      admin.listVenues().catch(function () { return null; }),
+      admin.listWildSpots().catch(function () { return null; }),
+      admin.listPosts().catch(function () { return null; }),
+      admin.listProducts().catch(function () { return null; })
+    ]).then(function (results) {
+      var failed = results.filter(function (r) { return r === null; }).length;
+      if (failed === 4) {
+        self.setData({ adminError: '数据管理列表拉取失败（请检查登录与管理员权限），暂显示本地数据' });
+        applyLists(self._adminFallbackLists(ctx));
+        return;
+      }
+      if (failed > 0) {
+        self.setData({ adminError: '部分数据列表拉取失败，失败的分类暂显示本地数据' });
+      }
+      var fallback = self._adminFallbackLists(ctx);
+      applyLists({
+        venues: results[0] || fallback.venues,
+        wildSpots: results[1] || fallback.wildSpots,
+        posts: results[2] || fallback.posts,
+        products: results[3] || fallback.products
+      });
+    });
+  },
+
+  _adminFallbackLists(ctx) {
+    var g = ctx.g || {};
+    return {
+      venues: (g.venues && g.venues.length ? g.venues : mock.venues).slice(),
+      wildSpots: (g.wildSpots && g.wildSpots.length ? g.wildSpots : mock.wildSpots).slice(),
+      posts: (g.posts && g.posts.length ? g.posts : mock.posts).slice(),
+      products: (g.products && g.products.length ? g.products : mock.products).slice()
+    };
+  },
+
+  _adminListByTab(tab, lists) {
+    lists = lists || {
+      venues: this.data.adminVenues,
+      wildSpots: this.data.adminWildSpots,
+      posts: this.data.adminPosts,
+      products: this.data.adminProducts
+    };
+    return lists[tab] || [];
+  },
+
+  // 服务端返回 snake_case、本地 mock 是 camelCase，展示字段做兼容；
+  // _title/_sub 只供本页列表展示，不写回服务端。
+  _withAdminDisplay(list, kind) {
+    return list.map(function (item) {
+      var title = item.name || item.text || item.id || '';
+      var sub = '';
+      if (kind === 'venues') {
+        sub = (item.city || '') + ' · ' + (item.type || '') + ' · ¥' + (item.price == null ? '-' : item.price);
+      } else if (kind === 'wildSpots') {
+        sub = (item.city || '') + ' · ' + (item.area || '') + ' · ' + (item.water_type || item.waterType || '');
+      } else if (kind === 'posts') {
+        sub = (item.name || '') + ' · ' + (item.status || '') + ' · ' + (item.visibility || '');
+      } else if (kind === 'products') {
+        sub = (item.category || '') + ' · ¥' + (item.price == null ? '-' : item.price) + ' · 库存 ' + (item.stock == null ? '-' : item.stock);
+      }
+      item._title = title;
+      item._sub = sub;
+      return item;
+    });
+  },
+
+  _adminErrText(err) {
+    if (err && err.data && err.data.detail) { return err.data.detail; }
+    if (err && err.message) { return err.message; }
+    return '操作失败，请重试';
+  },
+
+  switchAdminTab(e) {
+    var tab = e.currentTarget.dataset.tab;
+    this.setData({
+      adminTab: tab,
+      adminCurrentList: this._adminListByTab(tab),
+      editing: null,
+      editFields: [],
+      editForm: {}
+    });
+  },
+
+  _findAdminItem(kind, id) {
+    var list = this._adminListByTab(kind === 'wildSpots' ? 'wildSpots' : kind);
+    var found = null;
+    (list || []).forEach(function (item) {
+      if (String(item.id) === String(id)) { found = item; }
+    });
+    return found;
+  },
+
+  viewAdminItem(e) {
+    var kind = e.currentTarget.dataset.kind;
+    var item = this._findAdminItem(kind, e.currentTarget.dataset.id);
+    if (!item) { return; }
+    if (kind === 'venues') {
+      wx.navigateTo({ url: '/pages/venue/detail/detail?id=' + item.id });
+      return;
+    }
+    if (kind === 'wildSpots') {
+      wx.navigateTo({ url: '/pages/home/spot-detail/spot-detail?id=' + item.id });
+      return;
+    }
+    // 动态/商品暂无独立详情页，弹窗展示关键字段
+    var lines = [];
+    if (kind === 'posts') {
+      lines.push('作者：' + (item.name || ''));
+      lines.push('状态：' + (item.status || '') + ' · ' + (item.visibility || ''));
+      lines.push('内容：' + (item.text || ''));
+    } else {
+      lines.push('分类：' + (item.category || ''));
+      lines.push('价格：¥' + (item.price == null ? '-' : item.price) + ' · 库存 ' + (item.stock == null ? '-' : item.stock));
+      lines.push('描述：' + (item.desc || ''));
+    }
+    wx.showModal({ title: item.name || item.id, content: lines.join('\n'), showCancel: false });
+  },
+
+  startEditAdmin(e) {
+    var kind = e.currentTarget.dataset.kind;
+    var item = this._findAdminItem(kind, e.currentTarget.dataset.id);
+    if (!item) { return; }
+    var fields = [];
+    var form = {};
+    if (kind === 'venues') {
+      fields = [
+        { key: 'name', label: '名称' },
+        { key: 'city', label: '城市' },
+        { key: 'price', label: '价格', type: 'number' },
+        { key: 'intro', label: '简介' }
+      ];
+      form = { name: item.name || '', city: item.city || '', price: item.price == null ? '' : String(item.price), intro: item.intro || '' };
+    } else if (kind === 'wildSpots') {
+      fields = [
+        { key: 'name', label: '名称' },
+        { key: 'city', label: '城市' },
+        { key: 'area', label: '区域' },
+        { key: 'visibility', label: '可见性（public/friends/private）' }
+      ];
+      form = { name: item.name || '', city: item.city || '', area: item.area || '', visibility: item.visibility || 'public' };
+    } else if (kind === 'posts') {
+      fields = [
+        { key: 'text', label: '内容' },
+        { key: 'status', label: '状态（approved/pending）' },
+        { key: 'visibility', label: '可见性（public/friends/private）' }
+      ];
+      form = { text: item.text || '', status: item.status || '', visibility: item.visibility || 'public' };
+    } else {
+      fields = [
+        { key: 'name', label: '名称' },
+        { key: 'price', label: '价格', type: 'number' },
+        { key: 'stock', label: '库存', type: 'number' }
+      ];
+      form = { name: item.name || '', price: item.price == null ? '' : String(item.price), stock: item.stock == null ? '' : String(item.stock) };
+    }
+    this.setData({ editing: { kind: kind, id: item.id, title: item._title || item.name || item.id }, editFields: fields, editForm: form });
+  },
+
+  cancelEditAdmin() {
+    this.setData({ editing: null, editFields: [], editForm: {} });
+  },
+
+  onEditInput(e) {
+    var field = e.currentTarget.dataset.field;
+    var form = this.data.editForm || {};
+    form[field] = e.detail.value;
+    this.setData({ editForm: form });
+  },
+
+  saveAdminEdit() {
+    var editing = this.data.editing;
+    if (!editing) { return; }
+    var self = this;
+    var payload = {};
+    Object.keys(this.data.editForm || {}).forEach(function (key) {
+      var value = self.data.editForm[key];
+      if (value === '' || value == null) { return; }
+      if (key === 'price' || key === 'stock') {
+        var num = Number(value);
+        if (!isNaN(num)) { payload[key] = num; }
+        return;
+      }
+      payload[key] = value;
+    });
+    if (!Object.keys(payload).length) {
+      wx.showToast({ title: '没有可保存的修改', icon: 'none' });
+      return;
+    }
+    if (!api.USE_API) {
+      this._applyLocalAdminEdit(editing.kind, editing.id, payload);
+      this.cancelEditAdmin();
+      this.loadAdminData();
+      wx.showToast({ title: '已保存（本地演示）', icon: 'success' });
+      return;
+    }
+    var call;
+    if (editing.kind === 'venues') { call = admin.updateVenue(editing.id, payload); }
+    else if (editing.kind === 'wildSpots') { call = admin.updateWildSpot(editing.id, payload); }
+    else if (editing.kind === 'posts') { call = admin.updatePost(editing.id, payload); }
+    else { call = admin.updateProduct(editing.id, payload); }
+    call.then(function () {
+      self.cancelEditAdmin();
+      self.loadAdminData();
+      wx.showToast({ title: '已保存', icon: 'success' });
+    }, function (err) {
+      wx.showToast({ title: self._adminErrText(err), icon: 'none' });
+    });
+  },
+
+  deleteAdminItem(e) {
+    var kind = e.currentTarget.dataset.kind;
+    var id = e.currentTarget.dataset.id;
+    var item = this._findAdminItem(kind, id);
+    var self = this;
+    var label = { venues: '钓场', wildSpots: '野钓点', posts: '动态', products: '商品' }[kind] || '内容';
+    wx.showModal({
+      title: '删除确认',
+      content: '确定删除该' + label + '「' + (item ? (item._title || item.name || id) : id) + '」吗？删除后无法恢复。',
+      confirmText: '删除',
+      confirmColor: '#B03A2E',
+      success: function (res) {
+        if (!res.confirm) { return; }
+        if (!api.USE_API) {
+          self._removeLocalAdminItem(kind, id);
+          self.loadAdminData();
+          wx.showToast({ title: '已删除（本地演示）', icon: 'success' });
+          return;
+        }
+        var call;
+        if (kind === 'venues') { call = admin.deleteVenue(id); }
+        else if (kind === 'wildSpots') { call = admin.deleteWildSpot(id); }
+        else if (kind === 'posts') { call = admin.deletePost(id); }
+        else { call = admin.deleteProduct(id); }
+        call.then(function () {
+          self.loadAdminData();
+          wx.showToast({ title: '已删除', icon: 'success' });
+        }, function (err) {
+          wx.showToast({ title: self._adminErrText(err), icon: 'none' });
+        });
+      }
+    });
+  },
+
+  _applyLocalAdminEdit(kind, id, payload) {
+    var ctx = this.getCtx();
+    var key = kind === 'wildSpots' ? 'wildSpots' : kind;
+    var list = (ctx.g && ctx.g[key]) || [];
+    list.forEach(function (item) {
+      if (String(item.id) === String(id)) {
+        Object.keys(payload).forEach(function (k) { item[k] = payload[k]; });
+      }
+    });
+    if (ctx.app && ctx.app.saveData) { ctx.app.saveData(); }
+  },
+
+  _removeLocalAdminItem(kind, id) {
+    var ctx = this.getCtx();
+    var key = kind === 'wildSpots' ? 'wildSpots' : kind;
+    var list = (ctx.g && ctx.g[key]) || [];
+    ctx.g[key] = list.filter(function (item) { return String(item.id) !== String(id); });
+    if (ctx.app && ctx.app.saveData) { ctx.app.saveData(); }
   },
 
   renderLists(ctx, apps) {
@@ -210,5 +529,48 @@ Page({
     this.setData({ users: users });
     this.saveAll();
     wx.showToast({ title: label, icon: 'success' });
+  },
+
+  // v2.3：平台设置——读当前小程序内标题
+  loadAppName() {
+    var self = this;
+    if (typeof api.getAppName !== 'function') return;
+    api.getAppName().then(function (name) {
+      if (name) self.setData({ appNameSetting: name });
+    });
+  },
+
+  onAppNameInput(e) {
+    this.setData({ appNameSetting: e.detail.value });
+  },
+
+  // v2.3：平台设置——保存小程序内标题（仅管理员；服务端校验角色）
+  saveAppName() {
+    var self = this;
+    var name = (this.data.appNameSetting || '').trim();
+    if (!name) {
+      wx.showToast({ title: '小程序名称不能为空', icon: 'none' });
+      return;
+    }
+    if (name.length > 20) {
+      wx.showToast({ title: '小程序名称最多 20 个字', icon: 'none' });
+      return;
+    }
+    if (typeof api.updateAppName !== 'function') {
+      wx.showToast({ title: '当前版本不支持改名', icon: 'none' });
+      return;
+    }
+    this.setData({ appNameSaving: true });
+    api.updateAppName(name).then(function (saved) {
+      var app = getApp();
+      if (app && app.globalData) app.globalData.appName = saved;
+      try { wx.setNavigationBarTitle({ title: saved }); } catch (e) {}
+      self.setData({ appNameSetting: saved, appNameSaving: false });
+      wx.showToast({ title: '已保存，重启小程序后全站生效', icon: 'success' });
+    }, function (err) {
+      self.setData({ appNameSaving: false });
+      var msg = (err && err.message) || '保存失败';
+      wx.showToast({ title: msg.indexOf('403') >= 0 || msg.indexOf('权限') >= 0 ? '仅管理员可改名' : msg, icon: 'none' });
+    });
   }
 });

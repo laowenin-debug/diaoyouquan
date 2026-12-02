@@ -1,4 +1,6 @@
-"""钓友圈 API v1 —— platform：平台管理后台（全部 require_role('admin')）。"""
+"""钓友圈 API v1 —— platform：平台管理后台（除 GET /settings 公开读标题外，全部 require_role('admin')）。"""
+
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -13,14 +15,19 @@ from app.models import (
     ClubApplication,
     Merchant,
     MerchantApplication,
+    PlatformSetting,
     User,
+    Venue,
+    VenueApplication,
 )
+from app.models.settings import MAX_APP_NAME_LEN, get_app_name, set_app_name
 from app.schemas import (
     AppealOut,
     AuditLogOut,
     ClubApplicationOut,
     MerchantApplicationOut,
     UserOut,
+    VenueApplicationOut,
 )
 from app.services.competitions import handle_appeal
 
@@ -40,12 +47,31 @@ class AppealHandleIn(BaseModel):
     score_adjustment: dict | None = None
 
 
+class SettingsUpdate(BaseModel):
+    """平台改小程序内标题：app_name（1–20 字）。"""
+
+    app_name: str
+
+
+class SettingsOut(BaseModel):
+    app_name: str
+
+
 def _get_merchant_application_or_404(db: Session, app_id: str) -> MerchantApplication:
     application = (
         db.query(MerchantApplication).filter(MerchantApplication.id == app_id).first()
     )
     if application is None:
         raise HTTPException(status_code=404, detail="商户入驻申请不存在")
+    return application
+
+
+def _get_venue_application_or_404(db: Session, app_id: str) -> VenueApplication:
+    application = (
+        db.query(VenueApplication).filter(VenueApplication.id == app_id).first()
+    )
+    if application is None:
+        raise HTTPException(status_code=404, detail="新钓场申请不存在")
     return application
 
 
@@ -120,6 +146,67 @@ def reject_merchant_application(
 ):
     application = _get_merchant_application_or_404(db, app_id)
     application.status = "已拒绝"
+    db.commit()
+    db.refresh(application)
+    return application
+
+
+@router.post(
+    "/venue-applications/{app_id}/approve", response_model=VenueApplicationOut
+)
+def approve_venue_application(
+    app_id: str,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_role("admin")),
+):
+    """新钓场通过：置'已通过'并按申请内容建一条 Venue，进钓场列表。
+
+    硬性约束：只建 Venue。Venue.merchant_id / owner_id 均可空，这里置空——
+    绝不改提交人 role，绝不创建 Merchant。提交人想成为塘主，仍走
+    “申请成为塘主”（商户入驻申请）流程。重复审批返回 409，不会建出重复钓场。
+    """
+    application = _get_venue_application_or_404(db, app_id)
+    if application.status != "待审核":
+        raise HTTPException(status_code=409, detail="该申请已审核，请勿重复审批")
+    application.status = "已通过"
+    application.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    application.reviewed_by = admin.id
+    venue = Venue(
+        merchant_id=None,
+        owner_id=None,
+        name=application.name,
+        type=application.type,
+        city=application.city,
+        address=application.address,
+        price=application.price if application.price is not None else 0,
+        phone=application.phone,
+        intro=application.intro,
+        rating=0,
+        spot_count=0,
+        emoji="🏞️",
+        color="#2E86C1",
+    )
+    db.add(venue)
+    db.commit()
+    db.refresh(application)
+    return application
+
+
+@router.post(
+    "/venue-applications/{app_id}/reject", response_model=VenueApplicationOut
+)
+def reject_venue_application(
+    app_id: str,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_role("admin")),
+):
+    """新钓场拒绝：置'已拒绝'。不建钓场、不建商户、不改提交人 role。"""
+    application = _get_venue_application_or_404(db, app_id)
+    if application.status != "待审核":
+        raise HTTPException(status_code=409, detail="该申请已审核，请勿重复审批")
+    application.status = "已拒绝"
+    application.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    application.reviewed_by = admin.id
     db.commit()
     db.refresh(application)
     return application
@@ -248,3 +335,32 @@ def list_audit_logs(
     _admin: User = Depends(require_role("admin")),
 ):
     return db.query(AuditLog).offset(skip).limit(limit).all()
+
+
+@router.get("/settings", response_model=SettingsOut)
+def get_platform_settings(db: Session = Depends(get_db)):
+    """读平台设置（公开读，不用登录）：目前只有 app_name 小程序内标题。
+
+    前端启动时读这个接口设置导航栏标题和首页标题；未配置时回默认“钓友圈”。
+    注意：微信公众平台上的账号名只能在公众平台改，不在这里改。
+    """
+    return {"app_name": get_app_name(db)}
+
+
+@router.put("/settings", response_model=SettingsOut)
+def update_platform_settings(
+    payload: SettingsUpdate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_role("admin")),
+):
+    """改平台设置（仅管理员）：改小程序内标题 app_name。
+
+    改完即时生效：前端下次启动读到新名字；已打开的小程序在切到首页时同步。
+    改名不需要重新发布小程序。app.json 里的 navigationBarTitleText 仍是默认值。
+    """
+    name = (payload.app_name or "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="小程序名称不能为空")
+    if len(name) > MAX_APP_NAME_LEN:
+        raise HTTPException(status_code=400, detail=f"小程序名称最多 {MAX_APP_NAME_LEN} 个字")
+    return {"app_name": set_app_name(db, name)}

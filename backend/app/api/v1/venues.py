@@ -5,11 +5,18 @@
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import or_
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.permissions import get_current_merchant, get_current_user
-from app.models import Booking, Merchant, Pond, Venue, VenueSpot
+from app.core.permissions import (
+    get_current_merchant,
+    get_current_user,
+    get_optional_merchant,
+    require_merchant,
+)
+from app.models import Booking, Competition, Merchant, Pond, Product, Staff, StockingRecord, Venue, VenueSpot
 from app.schemas import (
     PondCreate,
     PondOut,
@@ -118,13 +125,14 @@ def update_venue(
     venue_id: str,
     payload: VenueUpdate,
     db: Session = Depends(get_db),
-    merchant: Merchant = Depends(get_current_merchant),
+    merchant: Merchant | None = Depends(get_optional_merchant),
     current_user=Depends(get_current_user),
 ):
-    """商户改钓场：只能改自己的。"""
+    """商户改钓场：只能改自己的；平台管理员可改任意钓场。"""
     _check_writable(current_user)
     venue = _get_venue_or_404(db, venue_id)
-    _check_own_venue(venue, merchant)
+    if current_user.role != "admin":
+        _check_own_venue(venue, require_merchant(merchant))
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(venue, field, value)
     db.commit()
@@ -136,13 +144,20 @@ def update_venue(
 def delete_venue(
     venue_id: str,
     db: Session = Depends(get_db),
-    merchant: Merchant = Depends(get_current_merchant),
+    merchant: Merchant | None = Depends(get_optional_merchant),
     current_user=Depends(get_current_user),
 ):
-    """商户删钓场：有未完成预约时 409。"""
+    """商户删钓场：有未完成预约时 409；平台管理员可删任意钓场。
+
+    外键说明：模型上各 FK 均无 ondelete 级联，钓场只带走自己的塘和塘内
+    钓位（原有行为）；比赛 / 商品 / 放鱼记录 / 员工仍引用该钓场时不删，
+    返回 409 明示；其余未预见的关联引用（如已完成预约在 MySQL 上仍有
+    外键约束）由 IntegrityError 兜底转 409，不返回 500。
+    """
     _check_writable(current_user)
     venue = _get_venue_or_404(db, venue_id)
-    _check_own_venue(venue, merchant)
+    if current_user.role != "admin":
+        _check_own_venue(venue, require_merchant(merchant))
     unfinished = (
         db.query(Booking)
         .filter(
@@ -154,6 +169,17 @@ def delete_venue(
     if unfinished:
         raise HTTPException(status_code=409, detail="该钓场有未完成预约，无法删除")
     pond_ids = [p.id for p in db.query(Pond).filter(Pond.venue_id == venue.id).all()]
+    comp_filters = [Competition.venue_id == venue.id]
+    if pond_ids:
+        comp_filters.append(Competition.pond_id.in_(pond_ids))
+    if db.query(Competition).filter(or_(*comp_filters)).count():
+        raise HTTPException(status_code=409, detail="该钓场已有比赛记录，无法删除")
+    if db.query(Product).filter(Product.venue_id == venue.id).count():
+        raise HTTPException(status_code=409, detail="该钓场已有商品，无法删除")
+    if db.query(StockingRecord).filter(StockingRecord.venue_id == venue.id).count():
+        raise HTTPException(status_code=409, detail="该钓场已有放鱼记录，无法删除")
+    if db.query(Staff).filter(Staff.venue_id == venue.id).count():
+        raise HTTPException(status_code=409, detail="该钓场已有员工关联，无法删除")
     if pond_ids:
         db.query(VenueSpot).filter(VenueSpot.pond_id.in_(pond_ids)).delete(
             synchronize_session=False
@@ -162,7 +188,13 @@ def delete_venue(
             synchronize_session=False
         )
     db.delete(venue)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409, detail="该钓场仍有关联记录（预约/商品/比赛等），无法删除"
+        )
     return {"deleted": True, "venue_id": venue_id}
 
 
@@ -225,10 +257,10 @@ def update_spot(
     spot_id: str,
     payload: VenueSpotUpdate,
     db: Session = Depends(get_db),
-    merchant: Merchant = Depends(get_current_merchant),
+    merchant: Merchant | None = Depends(get_optional_merchant),
     current_user=Depends(get_current_user),
 ):
-    """商户改钓位状态 / 价格（只能改自己钓场的钓位）。"""
+    """商户改钓位状态 / 价格（只能改自己钓场的钓位）；平台管理员可改任意钓位。"""
     _check_writable(current_user)
     spot = db.query(VenueSpot).filter(VenueSpot.id == spot_id).first()
     if spot is None:
@@ -237,7 +269,8 @@ def update_spot(
     venue = _get_venue_or_404(db, pond.venue_id) if pond else None
     if venue is None:
         raise HTTPException(status_code=404, detail="钓场不存在")
-    _check_own_venue(venue, merchant)
+    if current_user.role != "admin":
+        _check_own_venue(venue, require_merchant(merchant))
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(spot, field, value)
     db.commit()

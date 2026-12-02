@@ -4,7 +4,7 @@
 概念但分表：野钓钓位由钓友分享、免费，精确位置按可见性控制。
 """
 
-from sqlalchemy import Boolean, Float, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -32,6 +32,9 @@ class WildSpot(Base):
     # 经纬度（gcj02）：v2.2 新增，可空；线上表走 migrations/v2.2_add_coordinates.sql 加列
     latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # 钓位实拍图 URL 列表（v2.3 新增，可空；线上表走 migrations/v2.3_add_image_fields.sql 加列），
+    # 相对路径如 /uploads/<uuid>.jpg；文件只存在容器本地，重新部署后会丢，正式用 COS 以后再换。
+    images: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
 
 class FishReport(Base):

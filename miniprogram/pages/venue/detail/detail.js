@@ -1,4 +1,5 @@
 const mock = require('../../../utils/mock.js');
+const util = require('../../../utils/util.js');
 
 // 按鱼塘类型给出的收费规则文案（本地展示规则，无支付功能）
 function chargeRule(type) {
@@ -154,6 +155,7 @@ Page({
         emoji: venue.emoji,
         color: venue.color,
         intro: venue.intro,
+        images: venue.images || [],
         pondCount: ponds.length
       },
       ponds: ponds,
@@ -163,6 +165,11 @@ Page({
       freeCount: freeCount,
       totalSpots: totalSpots
     });
+  },
+
+  // 点环境图放大：只放大真图（venue.images 全是上传返回的 URL）
+  onVenueImageTap: function (e) {
+    util.previewImages(e.currentTarget.dataset.src, (this.data.venue && this.data.venue.images) || []);
   },
 
   onCall: function () {

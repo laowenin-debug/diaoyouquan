@@ -18,3 +18,46 @@
   line-height: 40rpx;
   color: #1F2A2A;
 }
+
+/* v2.3 C 组：数据管理 */
+.admin-tabs {
+  display: flex;
+  gap: 12rpx;
+  margin: 12rpx 0;
+}
+
+.admin-tab {
+  flex: 1;
+  font-size: 28rpx;
+  line-height: 64rpx;
+  background: #FFFFFF;
+  color: #1F2A2A;
+  border: 2rpx solid #DCE3E3;
+  border-radius: 12rpx;
+}
+
+.admin-tab.active {
+  background: #0F5F5C;
+  color: #FFFFFF;
+  border-color: #0F5F5C;
+}
+
+.admin-error {
+  color: #B03A2E;
+  margin-bottom: 12rpx;
+}
+
+.edit-panel {
+  background: #FDF3E0;
+}
+
+.edit-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+  color: #1F2A2A;
+}
+
+.edit-field {
+  margin-bottom: 12rpx;
+}

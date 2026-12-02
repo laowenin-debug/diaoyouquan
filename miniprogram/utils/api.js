@@ -12,11 +12,15 @@
 //   才试 POST /auth/dev-login（昵称“钓友老陈”，即种子用户 u1，平台管理员）；
 //   云上 ENV=prod，dev-login 固定 404，不要循环重试。都失败就无 token 继续，
 //   公开接口能用，需登录的接口按现有逻辑回落本地 mock。
-// 字段口径：后端返回 snake_case + 无图片/评论/鱼种等前端字段，adapter 在这里统一转成 mock.js 的形状，
+// 字段口径：后端返回 snake_case，adapter 在这里统一转成 mock.js 的形状，
 //   各页面不用改读取逻辑；转不回来的字段见文件尾的“已知缺口”。
 // 开关：USE_API = false 可一键回退纯 mock；USE_CLOUD = false 可强制只走 VPS。
 
 var BASE_URL = 'http://43.166.178.205:8000/api/v1';
+// 上传用的通道根地址（wx.uploadFile 直发，不走 callContainer）：
+// 云通道是云托管公网域名（公开地址，不是密钥），VPS 通道是 VPS 地址。
+var VPS_BASE_URL = 'http://43.166.178.205:8000';
+var CLOUD_BASE_URL = 'https://diaoyuquan-358197-13-1547650436.sh.run.tcloudbase.com';
 var API_PREFIX = '/api/v1';
 var CLOUD_ENV = 'prod-d8gg09ax38dbe8d1d';
 var CLOUD_SERVICE = 'diaoyouquan';
@@ -213,6 +217,21 @@ function ensureLogin() {
 
 // ---------- adapters：后端 snake_case → 前端 mock 形状 ----------
 
+// 后端 images 是 URL 字符串数组；老数据为 null 时返回 []，脏数据（非数组）也按 [] 处理。
+// 相对路径（/uploads/xxx.jpg）按“本次实际走的通道”拼完整地址；
+// 完整地址（上传时已按上传通道拼好，文件就存在那台后端上）原样透传，不二次拼接。
+function toFullImageUrl(u) {
+  if (typeof u !== 'string' || !u) return '';
+  if (/^https?:\/\//i.test(u) || u.indexOf('wxfile://') === 0) return u;
+  var base = lastChannel === 'cloud' ? CLOUD_BASE_URL : VPS_BASE_URL;
+  return base + (u.charAt(0) === '/' ? u : '/' + u);
+}
+
+function toImageList(images) {
+  if (!Array.isArray(images)) return [];
+  return images.map(toFullImageUrl).filter(function (u) { return !!u; });
+}
+
 function adaptVenue(v) {
   if (!v) return v;
   return {
@@ -233,6 +252,7 @@ function adaptVenue(v) {
     color: v.color || '#2E86C1',
     ownerId: v.owner_id,
     intro: v.intro,
+    images: toImageList(v.images),
     ponds: (v.ponds || []).map(function (p) {
       return {
         id: p.id,
@@ -265,6 +285,7 @@ function adaptWildSpot(s) {
     isPrivate: !!s.is_private,
     likes: s.likes,
     visits: s.visits,
+    images: toImageList(s.images),
     reports: [] // syncAll 里另调 /wild-spots/{id}/reports 补
   };
 }
@@ -294,8 +315,13 @@ function adaptPost(p) {
     status: p.status,
     visibility: p.visibility,
     text: p.text,
-    // 后端 Post 表不存图片；沿用 mock 的 emoji 占位图格式
-    images: [{ type: 'emoji', value: p.emoji || '🎣' }],
+    // 真图透传：服务端 Post.images 里的真实图片 URL 转成 type 'file' 的图，放前面；
+    // emoji 占位图仍按原样保留在后面；没有真图时与原来一致，只剩 emoji 占位图，绝不造假图。
+    images: (function () {
+      var files = toImageList(p.images).map(function (u) { return { type: 'file', value: u }; });
+      files.push({ type: 'emoji', value: p.emoji || '🎣' });
+      return files;
+    })(),
     venue: p.venue,
     fish: p.fish,
     weight: p.weight,
@@ -540,7 +566,10 @@ function createPost(p) {
     venue: p.venue || null,
     fish: p.fish || null,
     weight: p.weight || null,
-    visibility: p.visibility || 'public'
+    visibility: p.visibility || 'public',
+    // v2.3 B 组：上传后返回的图片 URL 随动态一起提交（后端 PostCreate.images 已接）；
+    // 未传图时为 undefined，JSON 序列化时丢弃该字段。
+    images: p.images || undefined
   }).then(adaptPost);
 }
 
@@ -551,10 +580,16 @@ function createWildSpot(s) {
     city: s.city,
     area: s.area,
     exact_location: s.exactLocation || null,
+    // v2.3：发布新钓位时把当前定位（gcj02）一起提交，地图才能标出新钓位；
+    // 后端 WildSpotCreate 本就接受 latitude/longitude（v2.2 schema 已有）。
+    latitude: s.latitude != null ? s.latitude : null,
+    longitude: s.longitude != null ? s.longitude : null,
     visibility: s.visibility || 'public',
     exact_visible: !!s.exactVisible,
     is_banned: false,
-    is_private: false
+    is_private: false,
+    // v2.3 B 组：钓位实拍图 URL（先调 uploadImages 上传再传进来；后端 WildSpotCreate.images 已接）。
+    images: s.images || undefined
   }).then(adaptWildSpot);
 }
 
@@ -612,6 +647,82 @@ function getMyVenues() {
   // 带 merchant_id：管理员（dev-login 的 u1）必须传参，venueOwner 会按登录账号取商户、忽略该参数
   return request('/merchant/venues?merchant_id=' + MERCHANT_ID, 'GET')
     .then(function (list) { return (list || []).map(adaptVenue); });
+}
+
+// ---------- 图片上传：wx.uploadFile 直发后端公网地址（v2.3 B 组） ----------
+// callContainer 不支持传文件，所以上传不走 callContainer，而是 wx.uploadFile
+// 直接发到后端公网地址：云通道 → 云托管公网域名，VPS 通道 → VPS 地址。
+// 与 request() 同款回落：云上传失败时记 cloudDown 并改走 VPS 重试一次；
+// 401 时在同一通道内重新登录后重试一次（requestSingle 同款逻辑）。
+// 返回的 URL 是完整地址（上传通道根地址 + 后端返回的 /uploads/xxx.jpg），
+// 文件就存在上传到的那台后端本地，存库/展示都用这个完整地址，不再二次拼接。
+
+function uploadOneFile(filePath, useCloud) {
+  var base = useCloud ? CLOUD_BASE_URL : VPS_BASE_URL;
+  return new Promise(function (resolve, reject) {
+    wx.uploadFile({
+      url: base + API_PREFIX + '/uploads/',
+      filePath: filePath,
+      name: 'file',
+      header: { Authorization: getToken() ? 'Bearer ' + getToken() : '' },
+      success: function (res) {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          var body = res.data;
+          try { body = typeof body === 'string' ? JSON.parse(body) : body; } catch (e) {}
+          var rel = body && body.url;
+          if (!rel) { reject(new Error('上传返回无 url')); return; }
+          resolve(/^https?:\/\//i.test(rel) ? rel : base + rel);
+        } else {
+          var err = new Error('上传失败 HTTP ' + res.statusCode + ' ' + JSON.stringify(res.data));
+          err.statusCode = res.statusCode;
+          reject(err);
+        }
+      },
+      fail: function (e) { reject(new Error('上传请求失败 ' + (e && e.errMsg || ''))); }
+    });
+  });
+}
+
+// 上传一组本地图片 → Promise<[完整 URL]>；空数组直接返回 []。
+// A 组发布页调这个：先 uploadImages 拿 URL，再把 URL 写进 createPost / createWildSpot 的 images。
+function uploadImages(localPaths, retried) {
+  var paths = (localPaths || []).filter(function (p) { return typeof p === 'string' && p; });
+  if (!paths.length) return Promise.resolve([]);
+  var useCloud = cloudAvailable();
+  function uploadAll(viaCloud) {
+    return Promise.all(paths.map(function (p) { return uploadOneFile(p, viaCloud); }));
+  }
+  var p = useCloud
+    ? uploadAll(true).then(null, function (err) {
+      if (err && err.statusCode === 401) throw err;
+      cloudDown = true;
+      return uploadAll(false);
+    })
+    : uploadAll(false);
+  return p.then(null, function (err) {
+    if (err && err.statusCode === 401 && !retried) {
+      return login().then(function (res) {
+        if (!res || !res.access_token) throw err;
+        return uploadImages(localPaths, true);
+      });
+    }
+    throw err;
+  });
+}
+
+// 塘主给自家钓场传一张环境图：上传 → 取当前 images 追加 → PATCH /venues/{id}。
+// 归属由 PATCH 接口把关（只能改自己名下的钓场，管理员可改任意钓场）；
+// ?merchant_id=m1 供旧版 get_current_merchant 的管理员分支用，
+// 新版 get_optional_merchant 会忽略它。返回适配好的钓场（含 images）。
+function uploadVenuePhoto(venueId, localPath) {
+  return uploadImages([localPath]).then(function (urls) {
+    var url = urls[0];
+    return request('/venues/' + venueId, 'GET').then(function (v) {
+      var images = toImageList(v && v.images);
+      images.push(url);
+      return request('/venues/' + venueId + '?merchant_id=' + MERCHANT_ID, 'PATCH', { images: images });
+    }).then(adaptVenue);
+  });
 }
 
 // ---------- 天气：/tools/weather 支持 city 或 location（lng,lat）二选一，A 组在后端扩展 ----------
@@ -803,8 +914,26 @@ function syncAll(app) {
   });
 }
 
+// v2.3：平台设置——小程序内标题。GET 公开读（未登录也能读），PUT 仅管理员。
+function getAppName() {
+  return request('/platform/settings', 'GET').then(function (resp) {
+    var name = resp && resp.app_name ? String(resp.app_name).trim() : '';
+    return name || '钓友圈';
+  }, function () {
+    return '钓友圈';
+  });
+}
+
+function updateAppName(name) {
+  return request('/platform/settings', 'PUT', { app_name: name }).then(function (resp) {
+    return resp && resp.app_name ? resp.app_name : name;
+  });
+}
+
 module.exports = {
   BASE_URL: BASE_URL,
+  VPS_BASE_URL: VPS_BASE_URL,
+  CLOUD_BASE_URL: CLOUD_BASE_URL,
   CLOUD_ENV: CLOUD_ENV,
   CLOUD_SERVICE: CLOUD_SERVICE,
   USE_API: USE_API,
@@ -815,6 +944,8 @@ module.exports = {
   logout: logout,
   login: login,
   request: request,
+  getAppName: getAppName,
+  updateAppName: updateAppName,
   syncAll: syncAll,
   createBooking: createBooking,
   createPost: createPost,
@@ -838,6 +969,8 @@ module.exports = {
   likePost: likePost,
   unlikePost: unlikePost,
   getMyVenues: getMyVenues,
+  uploadImages: uploadImages,
+  uploadVenuePhoto: uploadVenuePhoto,
   getWeather: getWeather,
   getWeatherByLocation: getWeatherByLocation,
   adaptVenue: adaptVenue,
@@ -848,7 +981,10 @@ module.exports = {
 };
 
 // 已知缺口（不在本次接线范围，后续再做）：
-// 1. 动态图片：后端 Post 不存图片，同步后动态只剩 emoji 占位图；真图需接上传接口（后端有 uploads 目录，暂无上传路由）。
+// 1. 动态图片：已接通（v2.3 B 组）：后端 Post/Venue/WildSpot 均有 images 字段，
+//    POST /uploads/ 传图，api.uploadImages / uploadVenuePhoto 封装上传；
+//    adaptPost 把真图透传成 type 'file'，emoji 占位图保留。局限：文件存容器
+//    本地，重新部署会丢，正式用 COS 再换；发布页由 A 组调 uploadImages 接入。
 // 2. 好友/私信：后端 v1 没有好友与聊天接口，friends/chatData 仍用 mock。
 // 3. 天气/潮汐：/tools/weather、/tools/tide 无 QWeather KEY 时返回 503，工具页仍用 mock 示例数据。
 // 4. 微信登录：云服务 / VPS 的 .env 里配好 WECHAT_APPID/SECRET 后 /auth/wechat-login
@@ -860,5 +996,6 @@ module.exports = {
 //    详情页申诉（没选选手，entryId 为空）仍走本地 mock。
 // 6. dev-login 仅 ENV=dev 可用；云上 ENV=prod，dev-login 固定 404，login 不会在云通道
 //    上试 dev-login。VPS 仍是 ENV=dev，云通道失败回落 VPS 后 dev-login 照常用。
-// 7. 云托管通道：callContainer 不支持文件上传（本小程序目前没用到上传）；
+// 7. 云托管通道：callContainer 不支持文件上传，所以上传改走 wx.uploadFile 直发
+//    云公网域名（失败回落 VPS），见 uploadImages；
 //    云通道一旦失败，本次会话内直走 VPS（cloudDown 锁存），重启小程序后重新试云。

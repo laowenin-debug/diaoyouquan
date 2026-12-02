@@ -31,7 +31,8 @@ Page({
     todayReports: [],
     feed: [],
     todayWeather: null,
-    todayIndexText: ''
+    todayIndexText: '',
+    appName: '钓友圈'
   },
 
   onLoad() {
@@ -70,7 +71,9 @@ Page({
       todayReports: today.slice(0, 5),
       feed: feed,
       todayWeather: todayWeather,
-      todayIndexText: todayWeather ? util.fishingIndexText(todayWeather.index) : ''
+      todayIndexText: todayWeather ? util.fishingIndexText(todayWeather.index) : '',
+      // v2.3：首页标题跟平台设置的 app_name 走（默认“钓友圈”）
+      appName: app.globalData.appName || '钓友圈'
     });
   },
 
@@ -165,14 +168,19 @@ Page({
     wx.navigateTo({ url: '/pages/home/publish/publish' });
   },
 
-  // 点赞：API 模式（USE_API 且有 token）先调后端 likePost/unlikePost，
-  // 成功后用服务端返回的 likes/liked 更新界面；失败时界面不动（回滚）并 toast 提示。
-  // mock 模式（USE_API 为 false，或无 token/无网络）保持原有的本地切换。
+  // 点赞：未登录先提示登录并跳到我的页（不再静默本地假切换）；
+  // 已登录调后端 likePost/unlikePost，成功后用服务端返回的 likes/liked 更新界面；
+  // 失败时界面不动（回滚）并 toast 提示。USE_API=false 的纯 mock 开关下保持本地切换。
   onPostLike(e) {
     const id = e.detail.id;
     const post = this.data.feed.find(function (p) { return p.id === id; });
     if (!post) return;
-    if (!api.USE_API || !api.getToken()) {
+    if (!api.getToken()) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      wx.switchTab({ url: '/pages/profile/index/index' });
+      return;
+    }
+    if (!api.USE_API) {
       this._toggleLikeLocal(id);
       return;
     }

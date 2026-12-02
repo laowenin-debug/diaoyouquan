@@ -1,5 +1,9 @@
 <view wx:if="{{spot}}">
-  <view class="photo-row">
+  <!-- 钓位实拍真图（v2.3 B 组）：有上传图时显示真图、点开放大；无图时仍显示原来的 emoji 环境示意 -->
+  <view class="photo-row" wx:if="{{spot.images && spot.images.length}}">
+    <image wx:for="{{spot.images}}" wx:for-item="img" wx:key="*this" class="photo-img" src="{{img}}" mode="aspectFill" data-src="{{img}}" bindtap="onSpotImageTap" />
+  </view>
+  <view class="photo-row" wx:else>
     <view class="photo-block" wx:for="{{photos}}" wx:key="index">{{item}}</view>
   </view>
 

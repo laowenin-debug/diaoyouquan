@@ -36,6 +36,7 @@
     "pages/merchant/shop/shop",
     "pages/merchant/activity/activity",
     "pages/merchant/platform/platform",
+    "pages/merchant/platform/venue-apps/venue-apps",
     "pages/merchant/apply/apply"
   ],
   "tabBar": {

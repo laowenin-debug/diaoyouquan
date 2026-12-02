@@ -26,6 +26,8 @@ class WildSpotCreate(BaseModel):
     is_private: bool = False
     likes: int = 0
     visits: int = 0
+    # 钓位实拍图 URL 列表（v2.3）：相对路径如 /uploads/<uuid>.jpg
+    images: list[str] | None = None
 
 
 class WildSpotUpdate(BaseModel):
@@ -43,6 +45,7 @@ class WildSpotUpdate(BaseModel):
     is_private: bool | None = None
     likes: int | None = None
     visits: int | None = None
+    images: list[str] | None = None
 
 
 class WildSpotOut(BaseModel):
@@ -64,6 +67,8 @@ class WildSpotOut(BaseModel):
     # 经纬度（gcj02）：v2.2 新增，可空
     latitude: float | None = None
     longitude: float | None = None
+    # 钓位实拍图 URL 列表（v2.3 新增，可空）
+    images: list[str] | None = None
     created_at: datetime
     updated_at: datetime
 

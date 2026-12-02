@@ -66,3 +66,51 @@
 .submit-bar {
   padding: 20rpx 24rpx;
 }
+
+/* v2.3 发布三分流：类型切换 + 定位卡片 */
+.mode-tabs {
+  display: flex;
+  gap: 16rpx;
+  margin: 20rpx 20rpx 0;
+}
+
+.mode-tab {
+  flex: 1;
+  text-align: center;
+  background: #FFFFFF;
+  color: #6B7A7A;
+  border-radius: 32rpx;
+  line-height: 72rpx;
+  font-size: 28rpx;
+  border: 2rpx solid #E3E8E8;
+}
+
+.mode-tab.active {
+  background: #0F5F5C;
+  color: #FFFFFF;
+  border-color: #0F5F5C;
+}
+
+.loc-card .loc-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: #1F2A2A;
+}
+
+.loc-card .loc-fail {
+  flex: 1;
+  font-size: 28rpx;
+  color: #E64340;
+}
+
+.loc-note {
+  margin-top: 12rpx;
+}
+
+.spot-area {
+  height: 180rpx;
+}
+
+.btn-disabled {
+  background: #C9D1D1;
+}

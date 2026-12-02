@@ -174,3 +174,35 @@
 6. 点赞：首页动态点赞，数字跟着服务端变，刷新后还在；断网时本地切换。
 
 **本地验证（2026-12-02，SQLite 镜像，全部通过）**：43 个 JS node --check 全过；41 个 JSON 全过；37 页跳转目标 + wxml 处理函数全过；后端 102 条路由（101 + GET /merchant/venues）；钓场 8 个、野钓点 8 个全部带坐标；商户隔离 u5→v1–v4、u6→v5–v8、互不重叠，admin 无 merchant_id 403、带参各回各的；点赞 128→129（幂等）→128；天气无参/坏 location 400、无 KEY 503（city 和 location 都一样）；预约 201、重复 409、取消 200、钓位恢复空闲；GET /bookings/ 用户态 200。未验证：开发者工具编译/真机（地图渲染、定位授权弹窗、登录端到端、图片放大手势）、QWeather 有 KEY 时的 location 透传。
+
+## v2.3（2026-12-03）：发布三分流、图片上传、管理员最高权限、小程序改名 + 点赞/图片放大复核
+
+四项改动（用户 2026-12-03 04:21“还有之前提到的一起改”，三组并行做完合并；改名是 04:34 刚确认后协调员补做的第四项）：
+
+1. **发布三分流（A 组）**：发布页（pages/home/publish/publish）先选类型再进表单，三路互不干扰。① 发动态：正文 + 最多 3 张本地图，可选谁可以看；② 发布新钓位：进页即 wx.getLocation（gcj02）取当前真实定位自动填经纬度（不选已有钓场），可附钓位照片；③ 发布新钓场：填新钓场表单 → POST /venue-applications/ 提交平台审核，待审时不进钓场列表，通过后才进列表。新增后端 5 条路由：POST/GET /venue-applications/、GET /venue-applications/{id}、POST /platform/venue-applications/{id}/approve|reject；审批在 platform.py 里，与商户/俱乐部审批放一起。通过只建 Venue（merchant_id/owner_id 均为 null），不建商户、不改提交人 role；重复审批 409。
+2. **图片上传（B 组）**：新增 POST /api/v1/uploads/（multipart，字段名 file；只收 image/*，扩展名白名单 jpg/jpeg/png/webp/gif；单张上限 5 MiB，超了 413；文件名 uuid 重命名防穿越）。返回 `{"url": "/uploads/<uuid>.ext"}`，前端 uploadImages（utils/api.js）按上传通道拼成完整地址再写进动态/钓位/钓场的 images；钓场环境图由塘主在商户端上传（uploadVenuePhoto → PATCH /venues/{id}），钓位图由钓友发布时附照片。venues/wild_spots/posts 各加 images（JSON，可空）列。动态详情、钓场/钓位详情页加了真图展示；adaptPost 把真图透传成 type 'file'，post-card 只对 type 'file' 的图调 wx.previewImage，emoji 占位图不触发。
+3. **管理员最高权限（C 组）**：后端各 DELETE/PATCH 加 admin 放行——管理员可删任意钓场/野钓点/动态/商品、可改任意动态/钓场/商品/钓位；普通用户删他人动态/钓位仍 403，塘主删别家钓场仍 403。删钓场前有预检：未完成预约 / 已有比赛 / 已有商品 / 已有放鱼记录 / 已有员工关联时返回 409 明示（文案里点名原因），其余未预见的关联引用由 IntegrityError 兜底转 409。平台管理页（pages/merchant/platform/platform）加“数据管理”区（钓场/野钓点/动态/商品四类列表，可改可删）与“新钓场申请审核”入口（→ venue-apps 页，可通过/拒绝）。
+4. **小程序改名（协调员补做，04:34 确认）**：改的是小程序里面首页显示的标题，不是微信平台账号名。后端 platform_settings 键值表存 app_name（默认“钓友圈”，模型 backend/app/models/settings.py，迁移 SQL 见下）；新增 2 条路由：GET /platform/settings 公开读（未登录也能读）、PUT /platform/settings 仅管理员（空名 400、超 20 字 400）。前端 app.js 的 globalData.appName 默认“钓友圈”，onLaunch 读配置并 wx.setNavigationBarTitle，读不到/失败时回默认；首页标题改成 `{{appName}}` 动态（loadData 时从 globalData 取）；平台管理页新增“平台设置”区（输入框 + 保存，调 api.updateAppName，保存后即时同步导航栏标题与 globalData）。app.json 的 navigationBarTitleText 保留“钓友圈”作默认值；project.config.json 与微信平台账号名没动。**改名不需要重新发布小程序**：前端每次启动都读 GET /platform/settings，改完下次启动即生效。
+
+**另补（协调员）**：首页点赞未登录时弹 toast“请先登录”并 switchTab 到我的页，不再静默本地假切换；已登录仍走后端，成功用服务端 likes/liked 更新，失败回滚。
+
+**图片存在哪（重要）**：文件只存在后端容器本地 `backend/uploads/`（settings.UPLOAD_DIR），云托管重新部署 / 容器重建后文件会丢失，images 里的 URL 会变死链。正式方案是接腾讯云 COS 再把 url 换成 COS 地址，上传接口返回口径（`{"url": ...}`）届时不用变，前端不用改。当前就是本地盘，不要当作已接对象存储。
+
+**管理员入口在哪**：平台管理页（我的 → 平台管理，需 admin 角色）——顶部“新钓场申请审核”进 venue-apps 页；下方“数据管理”区可查改删全部钓场/野钓点/动态/商品。商户入驻审核、俱乐部审核、申诉处理仍在同一页。
+
+**怎么测（DevTools，云托管包）**：
+1. 发布三分流：发布页切三种类型各发一条——动态出现在首页；新钓位用当前定位提交后在钓点页/地图上能看到且带坐标；新钓场提交后先在钓场列表里找不到，管理员在“新钓场申请审核”里通过后才出现，通过后提交人仍是普通钓友（没变成塘主）。
+2. 图片上传：发动态时选一张真图，提交后动态里的图点开能放大滑动；塘主在商户端给自家钓场传环境图，详情页能看到；非图片/超 5 MiB 应被拒。
+3. 管理员权限：用管理员账号删一个钓场/野钓点/动态/商品都能成功、改他人动态能成功；换普通账号删别人的内容应被拒；删一个已有预约/放鱼记录/员工的钓场应弹 409 并点名原因。
+4. 点赞：未登录点首页动态的赞，应提示“请先登录”并跳到我的页、数字不动；登录后点赞数字跟着服务端变，刷新后还在。
+5. 改名：管理员在平台管理页“平台设置”里改名保存，重启小程序后首页标题与导航栏标题都变成新名；普通用户调改名接口应被拒；改名不需要重新发布小程序。
+
+**本地验证（2026-12-03，SQLite 镜像，全部通过）**：46 个 JS node --check 全过；42 个 JSON 全过；app.json 38 页文件齐全、tabBar 与 navigator 跳转目标全过、283 个 wxml 处理函数全过；后端 60 个 py 全部 py_compile；后端 110 条 /api/v1 路由（v2.2 的 102 + 新钓场申请 5 条 + 上传 1 条 + 平台设置 2 条）；新钓位带坐标 201 且列表带坐标；新钓场提交 201 待审核、待审不在列表、非管理员看申请列表 403、通过 200 进列表且 merchant/owner 为 null、提交人 role 不变、商户数不变、重复审批 409、拒绝 → 已拒绝；上传真图 201、GET 回 200 且字节一致、非图片 400、超 5 MiB 413、PATCH 钓场 images 后详情回显；管理员删钓场/野钓点/商品成功、改他人动态成功，普通用户删他人动态/钓位 403，塘主删别家钓场 403，有未完成预约/放鱼记录/员工关联/已有订单的钓场或商品删除返回 409 明示；预约 201、重复 409、商户取消 200、钓位回空闲；改名：GET /platform/settings 未登录 200 默认“钓友圈”、管理员 PUT 改名 200、改后 GET 读到新名、普通用户 PUT 403、空名/21 字 400、20 字边界通过；v2.2 回归：dev-login 成功，点赞 128→129 且刷新后仍在（fake-wx stub 跑真实 pages/home/index/index.js + utils/api.js：未登录 toast“请先登录”+ 跳我的页且数不变，已登录后端返回值更新，取消赞回落 129），商户隔离 u5→v1–v4、u6→v5–v8 互不重叠，钓点地图数据野钓点和钓场都带坐标；图片放大端到端：真图上传 → 挂动态 → adaptPost 渲染出 type 为 file 的真图 → 点 post-card 真图触发 wx.previewImage 且 current 与上传返回的完整 URL 完全一致，emoji 占位图不触发；改名端到端（fake-wx stub 跑真实 app.js + 首页 + 平台页）：启动读配置后导航栏标题与首页 data.appName 都变成新名，平台页改名保存后服务端、globalData、导航栏标题同步更新，读配置失败时回默认“钓友圈”。未验证：开发者工具编译/真机（定位授权弹窗、发布页三种表单手势、图片放大手势、真实上传拍照、改名在真机重启后生效）、IntegrityError 兜底分支在 SQLite 下触发不了（MySQL 上才走得到，未实测）。
+
+**发版前必须先在云数据库（DMS，diaoyouquan 库）执行三个迁移 SQL，顺序不限（三个都只建表/加列，老数据不受影响），执行完再发布含 v2.3 后端的新版本**：
+1. `backend/migrations/v2.3_venue_applications.sql`——建 venue_applications 新表（幂等，IF NOT EXISTS）。
+2. `backend/migrations/v2.3_add_image_fields.sql`——给 venues / wild_spots / posts 各加 images（JSON，可空）列（MySQL 无 IF NOT EXISTS 形式的 ADD COLUMN，只执行一次；重复执行会报 Duplicate column name，可忽略或先查 information_schema 确认；不执行就发布新版本会 500，因为新版本一启动就读 images 列）。
+3. `backend/migrations/v2.3_platform_settings.sql`——建 platform_settings 新表（幂等，IF NOT EXISTS；存 app_name，改名读配置生效，不执行就发布新版本会 500，因为 GET /platform/settings 一启动就读这张表）。
+4. 另提醒：v2.2 的回填坐标 SQL（`backend/migrations/v2.2_backfill_coordinates.sql`，8 个钓场 + 8 个野钓点）仍未执行的话，线上老种子行的经纬度仍是 null，地图接口仍返回 null（前端自动用 mock 同 id 坐标兜底）。
+
+**改名需求已实现（2026-12-03 04:34 确认，协调员补做，见上文第 4 项）**：小程序名称指小程序里面首页显示的标题（不是微信平台账号名），后端平台设置存 app_name，管理员在平台管理页改名，前端启动时读配置并设置导航栏标题 + 首页标题；project.config.json 的 projectname 与微信平台账号名不动。改名不需要重新发布小程序。

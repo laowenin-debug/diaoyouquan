@@ -56,6 +56,19 @@
   color: #1F2A2A;
 }
 
+.venue-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.venue-photo {
+  width: 220rpx;
+  height: 160rpx;
+  border-radius: 12rpx;
+}
+
 .info-row {
   display: flex;
   align-items: center;

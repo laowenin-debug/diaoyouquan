@@ -1,10 +1,13 @@
 const mock = require('../../../utils/mock.js');
+const api = require('../../../utils/api.js');
+const util = require('../../../utils/util.js');
 const myVenues = require('../myVenues.js');
 const STATUS_ORDER = ['空闲', '已预约', '使用中', '维修中'];
 
 Page({
   data: {
     venues: [],
+    uploadingVenueId: '',
     expandedVenueId: '',
     expandedPondId: '',
     showAddVenue: false,
@@ -111,6 +114,45 @@ Page({
     getApp().saveData();
     this.loadData();
     wx.showToast({ title: '价格已保存', icon: 'success' });
+  },
+
+  // 上传环境图（v2.3 B 组）：选 1 张 → api.uploadVenuePhoto（上传 + 追加 PATCH）→ 刷新列表。
+  // 本页列表只含自家钓场（loadMyVenues），所以只能传自己名下的；服务端 PATCH 还会再校验归属。
+  onUploadVenuePhoto(e) {
+    const self = this;
+    const venueId = e.currentTarget.dataset.id;
+    if (!venueId || this.data.uploadingVenueId) { return; }
+    wx.chooseImage({
+      count: 1,
+      sizeType: ['compressed'],
+      sourceType: ['album', 'camera'],
+      success: function (res) {
+        const filePath = res.tempFilePaths && res.tempFilePaths[0];
+        if (!filePath) { return; }
+        self.setData({ uploadingVenueId: venueId });
+        wx.showLoading({ title: '上传中…' });
+        api.uploadVenuePhoto(venueId, filePath).then(function () {
+          wx.hideLoading();
+          self.setData({ uploadingVenueId: '' });
+          wx.showToast({ title: '环境图已上传', icon: 'success' });
+          self.loadData();
+        }, function (err) {
+          wx.hideLoading();
+          self.setData({ uploadingVenueId: '' });
+          wx.showToast({ title: (err && err.message) || '上传失败', icon: 'none', duration: 2500 });
+        });
+      }
+    });
+  },
+
+  // 点钓场环境图放大：只放大真图（images 全是上传返回的 URL），按图片所在钓场取全部图。
+  onVenueImageTap(e) {
+    const src = e.currentTarget.dataset.src;
+    let images = [];
+    this.data.venues.forEach(function (v) {
+      if ((v.images || []).indexOf(src) >= 0) { images = v.images; }
+    });
+    util.previewImages(src, images);
   },
 
   toggleAddVenue() {

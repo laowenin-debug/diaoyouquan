@@ -84,4 +84,6 @@ def serialize_wild_spot(spot, viewer_id: str | None, friend_ids: set | None = No
         "is_private": bool(getattr(spot, "is_private", False)),
         "likes": getattr(spot, "likes", 0) or 0,
         "visits": getattr(spot, "visits", 0) or 0,
+        # 钓位实拍图 URL 列表（v2.3）：与钓位本身同可见性，能看到钓位就能看到图
+        "images": list(getattr(spot, "images", None) or []),
     }

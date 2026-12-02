@@ -14,6 +14,10 @@
       <view class="hero-price"><text class="price-num">¥{{venue.price}}</text><text class="text-secondary">/天起</text></view>
     </view>
     <view class="intro">{{venue.intro}}</view>
+    <!-- 环境真图（v2.3 B 组）：有上传图才显示，点开放大；无图时不显示，不用 emoji 冒充 -->
+    <view class="venue-photos" wx:if="{{venue.images && venue.images.length}}">
+      <image wx:for="{{venue.images}}" wx:for-item="img" wx:key="*this" class="venue-photo" src="{{img}}" mode="aspectFill" data-src="{{img}}" bindtap="onVenueImageTap" />
+    </view>
     <view class="info-row" bindtap="onNav">
       <text class="info-label">📍 地址</text>
       <text class="info-value">{{venue.address}}</text>

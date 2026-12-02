@@ -1,0 +1,10 @@
+.page {
+  padding-bottom: 40rpx;
+}
+
+.note-card {
+  background: #FDF3E0;
+  color: #8A5A12;
+  font-size: 28rpx;
+  line-height: 40rpx;
+}

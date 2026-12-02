@@ -1,7 +1,15 @@
 .photo-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 12rpx;
   padding: 20rpx;
+}
+
+.photo-img {
+  flex: 1;
+  min-width: 200rpx;
+  height: 160rpx;
+  border-radius: 16rpx;
 }
 
 .photo-block {

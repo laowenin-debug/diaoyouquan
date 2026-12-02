@@ -40,6 +40,10 @@ Page({
     this.setData({ spot: spot, envIntro: intro });
   },
 
+  onSpotImageTap(e) {
+    util.previewImages(e.currentTarget.dataset.src, (this.data.spot && this.data.spot.images) || []);
+  },
+
   onFavTap() {
     const fav = !this.data.fav;
     this.setData({ fav: fav });

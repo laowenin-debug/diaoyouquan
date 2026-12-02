@@ -1,6 +1,6 @@
 """钓场聚合：钓场、塘（pond）、塘内钓位。"""
 
-from sqlalchemy import Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -30,6 +30,10 @@ class Venue(Base):
     # 经纬度（gcj02）：v2.2 新增，可空；线上表走 migrations/v2.2_add_coordinates.sql 加列
     latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # 环境图 URL 列表（v2.3 新增，可空；线上表走 migrations/v2.3_add_image_fields.sql 加列）：
+    # 存“相对路径”如 /uploads/<uuid>.jpg，前端按当前通道（云域名 / VPS）拼完整地址。
+    # 文件本身只存在容器本地 uploads/ 目录，重新部署后会丢；正式用对象存储（COS）以后再换。
+    images: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
 
 class Pond(Base):

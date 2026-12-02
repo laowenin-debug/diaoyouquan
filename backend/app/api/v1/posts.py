@@ -113,10 +113,10 @@ def update_post(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """仅动态主人可改。"""
+    """仅动态主人可改；平台管理员可改任意动态。"""
     _check_writable(current_user)
     post = _get_post_or_404(db, post_id)
-    if post.user_id != current_user.id:
+    if post.user_id != current_user.id and current_user.role != "admin":
         raise HTTPException(status_code=403, detail="只能修改自己的动态")
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(post, field, value)

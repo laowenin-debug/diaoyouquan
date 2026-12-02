@@ -1,52 +1,145 @@
-<view class="card">
-  <view class="form-row">
-    <view class="form-label">发布类型</view>
-    <picker class="picker-text" range="{{types}}" value="{{typeIndex}}" bindchange="onTypeChange">{{types[typeIndex]}} ›</picker>
-  </view>
-  <view class="form-row">
-    <view class="form-label">钓点 / 钓场</view>
-    <picker class="picker-text" range="{{spotNames}}" value="{{spotIndex}}" bindchange="onSpotChange">{{spotNames[spotIndex]}} ›</picker>
-  </view>
-  <view class="form-row" wx:if="{{typeIndex === 2}}">
-    <view class="form-label">水域类型</view>
-    <picker class="picker-text" range="{{waterTypes}}" value="{{waterIndex}}" bindchange="onWaterChange">{{waterTypes[waterIndex]}} ›</picker>
-  </view>
-  <view class="form-row">
-    <view class="form-label">谁可以看</view>
-    <picker class="picker-text" range="{{visibilities}}" value="{{visIndex}}" bindchange="onVisChange">{{visibilities[visIndex]}} ›</picker>
-  </view>
+<!-- 发布类型三选一 -->
+<view class="mode-tabs">
+  <view class="mode-tab {{modeIndex === 0 ? 'active' : ''}}" data-index="0" bindtap="onModeTap">发动态</view>
+  <view class="mode-tab {{modeIndex === 1 ? 'active' : ''}}" data-index="1" bindtap="onModeTap">发布新钓位</view>
+  <view class="mode-tab {{modeIndex === 2 ? 'active' : ''}}" data-index="2" bindtap="onModeTap">发布新钓场</view>
 </view>
 
-<view class="card">
-  <textarea class="content-input" placeholder="分享你的钓鱼经历、鱼情或新钓点…" value="{{text}}" bindinput="onTextInput" maxlength="300"></textarea>
-  <view class="img-row">
-    <view class="img-item" wx:for="{{images}}" wx:key="index">
-      <image class="img-preview" src="{{item}}" mode="aspectFill"></image>
-      <view class="img-remove" bindtap="onRemoveImage" data-index="{{index}}">×</view>
+<!-- ============ 1. 发动态 ============ -->
+<view wx:if="{{modeIndex === 0}}">
+  <view class="card">
+    <view class="form-row">
+      <view class="form-label">关联钓点</view>
+      <picker class="picker-text" range="{{spotNames}}" value="{{spotIndex}}" bindchange="onSpotChange">{{spotNames[spotIndex]}} ›</picker>
     </view>
-    <view class="img-add" bindtap="onChooseImage" wx:if="{{images.length < 3}}">＋<view class="img-add-text">添加图片</view></view>
+    <view class="text-secondary">可关联已有钓点，不关联也可以发。</view>
+    <view class="form-row">
+      <view class="form-label">谁可以看</view>
+      <picker class="picker-text" range="{{visibilities}}" value="{{visIndex}}" bindchange="onVisChange">{{visibilities[visIndex]}} ›</picker>
+    </view>
   </view>
-  <view class="text-secondary">最多上传3张图片</view>
+
+  <view class="card">
+    <textarea class="content-input" placeholder="分享你的钓鱼经历、鱼情…" value="{{text}}" bindinput="onTextInput" maxlength="300"></textarea>
+    <view class="img-row">
+      <view class="img-item" wx:for="{{images}}" wx:key="index">
+        <image class="img-preview" src="{{item}}" mode="aspectFill"></image>
+        <view class="img-remove" bindtap="onRemoveImage" data-index="{{index}}">×</view>
+      </view>
+      <view class="img-add" bindtap="onChooseImage" wx:if="{{images.length < 3}}">＋<view class="img-add-text">添加图片</view></view>
+    </view>
+    <view class="text-secondary">最多上传3张图片</view>
+  </view>
+
+  <view class="card">
+    <view class="form-row">
+      <view class="form-label">鱼种</view>
+      <picker class="picker-text" range="{{fishes}}" value="{{fishIndex}}" bindchange="onFishChange">{{fishes[fishIndex]}} ›</picker>
+    </view>
+    <view class="form-row">
+      <view class="form-label">重量（斤）</view>
+      <input class="form-input" placeholder="例如 2.5" value="{{weight}}" bindinput="onWeightInput" />
+    </view>
+  </view>
+
+  <view class="tip-card" wx:if="{{visIndex === 1}}">好友可见：只有你的好友能看到这条动态。</view>
+  <view class="tip-card" wx:if="{{visIndex === 2}}">仅自己可见：只有你自己能看到这条动态。</view>
 </view>
 
-<view class="card" wx:if="{{typeIndex !== 2}}">
-  <view class="form-row">
-    <view class="form-label">鱼种</view>
-    <picker class="picker-text" range="{{fishes}}" value="{{fishIndex}}" bindchange="onFishChange">{{fishes[fishIndex]}} ›</picker>
+<!-- ============ 2. 发布新钓位（野钓） ============ -->
+<view wx:if="{{modeIndex === 1}}">
+  <view class="card loc-card">
+    <view class="form-row">
+      <view class="form-label">当前定位</view>
+      <view wx:if="{{locating}}" class="text-secondary">正在定位…</view>
+      <view wx:elif="{{latitude != null}}" class="loc-text">纬度 {{latitude}}，经度 {{longitude}}</view>
+      <view wx:elif="{{locFailed}}" class="loc-fail">定位失败，请重试</view>
+    </view>
+    <view class="text-secondary" wx:if="{{latitude != null}}">发布后钓位会按这个位置显示在钓点地图上，请确认无误再发布。</view>
+    <view class="text-secondary" wx:if="{{locFailed}}">失败原因：{{locError}}</view>
+    <view class="btn-line">
+      <button class="btn-mini" bindtap="onLocateTap" disabled="{{locating}}">重新定位</button>
+    </view>
+    <view class="text-secondary loc-note">说明：开发者工具里显示的是模拟位置，真机上才是真实 GPS 定位。</view>
   </view>
-  <view class="form-row">
-    <view class="form-label">重量（斤）</view>
-    <input class="form-input" placeholder="例如 2.5" value="{{weight}}" bindinput="onWeightInput" />
+
+  <view class="card">
+    <view class="form-row">
+      <view class="form-label">钓位名称</view>
+      <input class="form-input" placeholder="例如：汀溪水库大坝下" value="{{spotName}}" bindinput="onSpotNameInput" />
+    </view>
+    <view class="form-row">
+      <view class="form-label">水域类型</view>
+      <picker class="picker-text" range="{{waterTypes}}" value="{{waterIndex}}" bindchange="onWaterChange">{{waterTypes[waterIndex]}} ›</picker>
+    </view>
+    <view class="form-row">
+      <view class="form-label">所在城市</view>
+      <input class="form-input" placeholder="例如：厦门" value="{{spotCity}}" bindinput="onSpotCityInput" />
+    </view>
+    <view class="form-row">
+      <view class="form-label">谁可以看</view>
+      <picker class="picker-text" range="{{visibilities}}" value="{{visIndex}}" bindchange="onVisChange">{{visibilities[visIndex]}} ›</picker>
+    </view>
   </view>
+
+  <view class="card">
+    <textarea class="content-input spot-area" placeholder="钓位简介 / 大致区域：写写这个钓位在哪、环境怎么样，如：同安汀溪水库大坝下，水深约3米…" value="{{spotArea}}" bindinput="onSpotAreaInput" maxlength="200"></textarea>
+  </view>
+
+  <view class="card">
+    <view class="form-row">
+      <view class="form-label">鱼种</view>
+      <picker class="picker-text" range="{{spotFishes}}" value="{{spotFishIndex}}" bindchange="onSpotFishChange">{{spotFishes[spotFishIndex]}} ›</picker>
+    </view>
+    <view class="form-row">
+      <view class="form-label">重量（斤）</view>
+      <input class="form-input" placeholder="例如 2.5（填了鱼种和重量才记一条鱼情）" value="{{spotWeight}}" bindinput="onSpotWeightInput" />
+    </view>
+  </view>
+
+  <view class="tip-card" wx:if="{{visIndex === 0}}">公开：所有钓友都能看到这个钓位，只显示大致区域，不显示精确位置。</view>
+  <view class="tip-card" wx:if="{{visIndex === 1}}">好友可见：只有你的好友能看到这个钓位，好友可以看到精确位置。</view>
+  <view class="tip-card" wx:if="{{visIndex === 2}}">仅自己可见：只有你自己能看到这个钓位，别人看不到。</view>
 </view>
 
-<view class="tip-card" wx:if="{{typeIndex === 2 && visIndex === 0}}">公开：所有钓友都能看到这个钓位，只显示大致区域，不显示精确位置。</view>
-<view class="tip-card" wx:if="{{typeIndex === 2 && visIndex === 1}}">好友可见：只有你的好友能看到这个钓位，好友可以看到精确位置。</view>
-<view class="tip-card" wx:if="{{typeIndex === 2 && visIndex === 2}}">仅自己可见：只有你自己能看到这个钓位，别人看不到。</view>
-<view class="tip-card" wx:if="{{typeIndex !== 2 && visIndex === 1}}">好友可见：只有你的好友能看到这条动态。</view>
-<view class="tip-card" wx:if="{{typeIndex !== 2 && visIndex === 2}}">仅自己可见：只有你自己能看到这条动态。</view>
+<!-- ============ 3. 发布新钓场 ============ -->
+<view wx:if="{{modeIndex === 2}}">
+  <view class="card">
+    <view class="form-row">
+      <view class="form-label">钓场名称</view>
+      <input class="form-input" placeholder="例如：星河湾夜钓场" value="{{venueName}}" bindinput="onVenueNameInput" />
+    </view>
+    <view class="form-row">
+      <view class="form-label">钓场类型</view>
+      <picker class="picker-text" range="{{venueTypes}}" value="{{venueTypeIndex}}" bindchange="onVenueTypeChange">{{venueTypes[venueTypeIndex]}} ›</picker>
+    </view>
+    <view class="form-row">
+      <view class="form-label">所在城市</view>
+      <input class="form-input" placeholder="例如：厦门" value="{{venueCity}}" bindinput="onVenueCityInput" />
+    </view>
+    <view class="form-row">
+      <view class="form-label">钓场地址</view>
+      <input class="form-input" placeholder="例如：同安区汀溪镇…" value="{{venueAddress}}" bindinput="onVenueAddressInput" />
+    </view>
+    <view class="form-row">
+      <view class="form-label">联系电话</view>
+      <input class="form-input" placeholder="钓场联系电话" value="{{venuePhone}}" bindinput="onVenuePhoneInput" />
+    </view>
+    <view class="form-row">
+      <view class="form-label">收费价格</view>
+      <input class="form-input" placeholder="元/天，例如 100（可不填）" value="{{venuePrice}}" bindinput="onVenuePriceInput" />
+    </view>
+  </view>
+
+  <view class="card">
+    <textarea class="content-input spot-area" placeholder="钓场简介：环境、鱼种、规则等…" value="{{venueIntro}}" bindinput="onVenueIntroInput" maxlength="300"></textarea>
+  </view>
+
+  <view class="tip-card">提交后进入平台审核，通过后才出现在钓场列表里。提交新钓场不会让你变成塘主；想成为塘主请另外走“申请成为塘主”流程。</view>
+</view>
 
 <view class="submit-bar">
-  <view class="btn-primary" bindtap="onSubmit">发布</view>
+  <view class="btn-primary" bindtap="onSubmit" wx:if="{{!submitting}}">{{modeIndex === 2 ? '提交审核' : '发布'}}</view>
+  <view class="btn-primary btn-disabled" wx:else>提交中…</view>
 </view>
 <view style="height: 120rpx;"></view>

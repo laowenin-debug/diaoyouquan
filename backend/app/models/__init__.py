@@ -14,8 +14,10 @@ from app.models import (
     merchants,
     posts,
     products,
+    settings,
     spots,
     users,
+    venue_application,
     venues,
 )
 from app.models.audit import AuditLog
@@ -33,8 +35,10 @@ from app.models.finance import LedgerEntry, Staff, StockingRecord
 from app.models.merchants import Merchant, MerchantApplication
 from app.models.posts import Comment, Post, PostLike
 from app.models.products import Product, ProductOrder
+from app.models.settings import DEFAULT_APP_NAME, PlatformSetting
 from app.models.spots import FishReport, WildSpot
 from app.models.users import Friendship, User
+from app.models.venue_application import VenueApplication
 from app.models.venues import Pond, Venue, VenueSpot
 
 __all__ = [
@@ -47,6 +51,7 @@ __all__ = [
     "merchants",
     "posts",
     "products",
+    "settings",
     "spots",
     "users",
     "venues",
@@ -73,11 +78,13 @@ __all__ = [
     "PostLike",
     "Product",
     "ProductOrder",
+    "PlatformSetting",
     "WildSpot",
     "FishReport",
     "User",
     "Friendship",
     "Venue",
+    "VenueApplication",
     "Pond",
     "VenueSpot",
 ]

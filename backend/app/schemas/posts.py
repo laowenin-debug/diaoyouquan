@@ -21,6 +21,8 @@ class PostCreate(BaseModel):
     status: PostStatus = "approved"
     visibility: Visibility = "public"
     text: str
+    # 动态实拍图 URL 列表（v2.3）：相对路径如 /uploads/<uuid>.jpg
+    images: list[str] | None = None
     venue: str | None = None
     fish: str | None = None
     weight: str | None = None
@@ -36,6 +38,7 @@ class PostUpdate(BaseModel):
     status: PostStatus | None = None
     visibility: Visibility | None = None
     text: str | None = None
+    images: list[str] | None = None
     venue: str | None = None
     fish: str | None = None
     weight: str | None = None
@@ -54,6 +57,8 @@ class PostOut(BaseModel):
     status: str
     visibility: str
     text: str
+    # 动态实拍图 URL 列表（v2.3 新增，可空）
+    images: list[str] | None = None
     venue: str | None = None
     fish: str | None = None
     weight: str | None = None

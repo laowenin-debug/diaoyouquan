@@ -63,6 +63,48 @@ def require_role(*roles: str):
     return _check
 
 
+def get_optional_merchant(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    merchant_id: str | None = Query(default=None),
+) -> Merchant | None:
+    """取「当前用户归属的商户」，拿不到时返回 None 而不是 403：
+
+    - admin：返回 None（管理员越过归属检查，不需要指定商户）；
+    - venueOwner：取 owner_id == user.id 的商户，没有则 403；
+    - 其余角色：返回 None，调用方按「仅商户可操作」403。
+
+    供管理员放行后的 DELETE/PATCH 接口使用：调用方先判
+    `current_user.role == "admin"` 跳过归属检查，否则要求 merchant
+    非空再比对归属。新建/上架类接口仍用 get_current_merchant。
+    """
+    if current_user.role == "admin":
+        return None
+    if current_user.role == "venueOwner":
+        merchant = (
+            db.query(Merchant)
+            .filter(Merchant.owner_id == current_user.id)
+            .first()
+        )
+        if merchant is None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="当前账号尚未关联商户",
+            )
+        return merchant
+    return None
+
+
+def require_merchant(merchant: Merchant | None) -> Merchant:
+    """optional 商户依赖的配套守卫：非管理员调用方必须有归属商户。"""
+    if merchant is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="当前角色无商户权限",
+        )
+    return merchant
+
+
 def get_current_merchant(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),

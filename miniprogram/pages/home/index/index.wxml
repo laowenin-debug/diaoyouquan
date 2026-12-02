@@ -81,7 +81,7 @@
   <text bindtap="goReports">查看全部实时鱼情 ›</text>
 </view>
 
-<view class="section-title">钓友圈动态</view>
+<view class="section-title">{{appName}}动态</view>
 <block wx:for="{{feed}}" wx:key="id">
   <post-card post="{{item}}" bind:like="onPostLike" bind:comment="onPostComment" bind:tap="onPostTap"></post-card>
 </block>

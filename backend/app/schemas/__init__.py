@@ -112,6 +112,12 @@ from app.schemas.users import (
     UserRole,
     UserUpdate,
 )
+from app.schemas.venue_applications import (
+    VenueApplicationCreate,
+    VenueApplicationOut,
+    VenueApplicationStatus,
+    VenueApplicationType,
+)
 from app.schemas.venues import (
     PondCreate,
     PondOut,
@@ -220,6 +226,10 @@ __all__ = [
     "UserOut",
     "UserRole",
     "UserUpdate",
+    "VenueApplicationCreate",
+    "VenueApplicationOut",
+    "VenueApplicationStatus",
+    "VenueApplicationType",
     "PondCreate",
     "PondOut",
     "PondUpdate",

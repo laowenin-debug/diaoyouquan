@@ -21,8 +21,12 @@
       <view class="text-secondary">{{item.city}} · {{item.type}} · {{item.address}}</view>
       <view class="text-secondary">电话 {{item.phone}} · 钓费 ¥{{item.price}}/场 · {{item.ponds.length}} 个鱼塘 · {{expandedVenueId === item.id ? '收起 ▲' : '展开鱼塘 ▼'}}</view>
     </view>
+    <view class="venue-photos" wx:if="{{item.images && item.images.length}}">
+      <image wx:for="{{item.images}}" wx:for-item="img" wx:key="*this" class="venue-photo" src="{{img}}" mode="aspectFill" data-src="{{img}}" bindtap="onVenueImageTap" />
+    </view>
     <view class="btn-line">
       <button class="btn-mini" bindtap="toggleOpen" data-id="{{item.id}}">{{item.open ? '暂停营业' : '恢复营业'}}</button>
+      <button class="btn-mini" bindtap="onUploadVenuePhoto" data-id="{{item.id}}" disabled="{{uploadingVenueId === item.id}}">{{uploadingVenueId === item.id ? '上传中…' : '📷 上传环境图'}}</button>
       <button class="btn-mini amber" bindtap="toggleAddPond" data-venue="{{item.id}}">新增鱼塘</button>
     </view>
 

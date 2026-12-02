@@ -6,6 +6,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.router import api_router
 from app.core.database import Base, SessionLocal, engine
@@ -66,3 +67,13 @@ def root():
 
 
 app.include_router(api_router)
+
+# v2.3 图片静态服务：/uploads/<文件名> 直接返回 backend/uploads/ 下的文件。
+# 目录不存在时 StaticFiles 会在挂载时报错，先建目录再挂。
+# 局限：文件只存在容器本地，重新部署后会丢；正式用对象存储（COS）以后再换。
+import os
+
+from app.core.config import settings as _settings
+
+os.makedirs(_settings.UPLOAD_DIR, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=_settings.UPLOAD_DIR), name="uploads")
