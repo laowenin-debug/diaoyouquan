@@ -1,5 +1,6 @@
 // pages/booking/list 我的预约/订单
 var mock = require('../../../utils/mock.js');
+var api = require('../../../utils/api.js');
 
 // 待履约 = 线下已付款 + 待核销
 function matchTab(status, tab) {
@@ -69,8 +70,29 @@ Page({
     wx.showToast({ title: '商品订单详情演示', icon: 'none' });
   },
 
+  // 取消预约：先调后端（后端校验本人+待付款，成功才释放钓位），
+  // 成功后再改本地；失败（403/断网）不改本地，订单不会刷新后“复活”。
+  // USE_API 关掉时保持原来的纯本地行为。
   onCancelBooking: function (e) {
     var id = e.currentTarget.dataset.id;
+    var self = this;
+    if (!api.USE_API) {
+      this._cancelLocal(id);
+      wx.showToast({ title: '预约已取消', icon: 'none' });
+      this.loadData();
+      return;
+    }
+    api.cancelBooking(id).then(function () {
+      self._cancelLocal(id);
+      wx.showToast({ title: '预约已取消', icon: 'none' });
+      self.loadData();
+    }, function (err) {
+      console.warn('[api] cancelBooking 失败', err);
+      wx.showToast({ title: (err && err.statusCode === 403) ? '这个预约不能自己取消，请联系塘主' : '取消失败，请稍后再试', icon: 'none' });
+    });
+  },
+
+  _cancelLocal: function (id) {
     var app = getApp();
     var list = app.globalData.bookings && app.globalData.bookings.length
       ? app.globalData.bookings : mock.bookings;
@@ -81,8 +103,6 @@ Page({
     }
     app.globalData.bookings = list;
     app.saveData();
-    wx.showToast({ title: '预约已取消', icon: 'none' });
-    this.loadData();
   },
 
   onRefund: function () {

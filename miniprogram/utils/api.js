@@ -560,6 +560,13 @@ function createBooking(b) {
   }).then(adaptBooking);
 }
 
+// 顾客取消自己的预约：PATCH /bookings/{id}/status {status:'已取消'}。
+// 后端只放行本人待付款的取消（已付款需联系塘主），钓位随之恢复空闲；
+// 非本人 / 非待付款会 403，页面收到后不改本地状态，订单不会“复活”。
+function cancelBooking(id) {
+  return request('/bookings/' + id + '/status', 'PATCH', { status: '已取消' }).then(adaptBooking);
+}
+
 function createPost(p) {
   return request('/posts/', 'POST', {
     text: p.text,
@@ -948,6 +955,7 @@ module.exports = {
   updateAppName: updateAppName,
   syncAll: syncAll,
   createBooking: createBooking,
+  cancelBooking: cancelBooking,
   createPost: createPost,
   createWildSpot: createWildSpot,
   submitMerchantApplication: submitMerchantApplication,

@@ -145,9 +145,20 @@ def update_booking_status(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """商户改预约状态；取消时调 services.cancel_booking（恢复钓位空闲）。"""
+    """商户改预约状态；顾客只能取消自己待付款的预约；取消时调 services.cancel_booking（恢复钓位空闲）。"""
     _check_writable(current_user)
     booking = _get_booking_or_404(db, booking_id)
+    # 顾客自助取消：只放行“本人 + 待付款 + 改成已取消”，钓位随 cancel_booking 恢复空闲。
+    # 已付款/待核销/已完成的取消请联系塘主（涉及线下收款，不由顾客单方改）；
+    # 顾客改其他状态仍走下面的商户校验，会按今天一样报 403。
+    if payload.status == "已取消" and booking.customer_id == current_user.id:
+        if booking.status != "待付款":
+            raise HTTPException(
+                status_code=403, detail="只有待付款的预约可以自己取消，已付款请联系塘主"
+            )
+        cancel_booking(db, booking, current_user)
+        db.refresh(booking)
+        return booking
     _check_booking_merchant(db, booking, current_user)
     if payload.status == "已取消":
         cancel_booking(db, booking, current_user)
