@@ -16,19 +16,91 @@
     <view class="w-index {{item.index >= 75 ? 'good' : 'bad'}}">{{item.index}}分 · {{item.indexText}}</view>
   </view>
 </view>
+
 <view class="section-title">潮汐表</view>
 <view class="chip-row">
   <text wx:for="{{ports}}" wx:key="index" class="chip {{portIndex === index ? 'chip-active' : ''}}" bindtap="onPortTap" data-index="{{index}}">{{item}}</text>
 </view>
-<view class="card" wx:for="{{tideDays}}" wx:key="date">
-  <view class="tide-date">{{item.date}} {{item.weekday}}</view>
-  <view class="tide-row" wx:for="{{item.tides}}" wx:key="time">
-    <text class="tide-type {{item.type === '涨潮' ? 'up' : 'down'}}">{{item.type}}</text>
-    <text class="tide-time">{{item.time}}</text>
-    <view class="tide-bar"><view class="tide-fill" style="width: {{item.bar}}%;"></view></view>
-    <text class="tide-height">{{item.height}}m</text>
+
+<view class="card tide-card" wx:if="{{day}}">
+  <view class="tide-head">
+    <view class="tide-title">{{port.port}}潮汐表</view>
+    <text class="tide-badge {{tideSource === '实时潮汐' ? 'badge-live' : 'badge-demo'}}">{{tideSource}}</text>
+  </view>
+  <view class="tide-sub">{{port.port === '东莞金泰花园' ? '东莞市-' : ''}}{{port.port}}[{{day.fullDate}}]潮汐表</view>
+  <view class="tide-sub2" wx:if="{{day.lunar || day.tideType}}">农历[{{day.lunar}}] {{day.tideType}} {{day.weekday}}</view>
+  <view class="tide-sub2" wx:else>{{day.date}} {{day.weekday}}</view>
+  <view class="tide-scale">潮汐刻度：10分钟</view>
+
+  <view class="tide-now" wx:if="{{isToday && nowTide}}">
+    <text>时间：{{nowTide.time}}；{{nowTide.dir}}；潮高：{{nowTide.height}}米；相对流速：{{nowTide.flow}}</text>
+  </view>
+
+  <canvas canvas-id="tideCanvas" id="tideCanvas" class="tide-canvas"></canvas>
+  <view class="tide-legend">
+    <text><text class="dot dot-day">●</text> 白天·潮</text>
+    <text><text class="dot dot-night">●</text> 晚上·汐</text>
+    <text><text class="dot dot-flow">●</text> 流速</text>
+    <text><text class="dot dot-ganhai">●</text> 赶海·宜</text>
+  </view>
+
+  <view class="tide-weather" wx:if="{{day.weather}}">
+    <view class="tw-row tw-head">
+      <text class="tw-c1">时间</text><text class="tw-c2">温湿度</text><text class="tw-c3">天气</text><text class="tw-c4">浪</text><text class="tw-c5">潮汐</text><text class="tw-c6">风</text>
+    </view>
+    <view class="tw-row">
+      <text class="tw-c1">{{isToday && nowTide ? nowTide.time : '—'}}</text>
+      <text class="tw-c2">{{day.weather.temp}}°C&#10;湿度{{day.weather.humidity}}%</text>
+      <text class="tw-c3">{{day.weather.cond}}&#10;可见{{day.weather.visibility}}</text>
+      <text class="tw-c4">{{day.weather.wave}}米</text>
+      <text class="tw-c5">{{isToday && nowTide ? nowTide.dir : '—'}}&#10;{{isToday && nowTide ? nowTide.height + '米' : ''}}</text>
+      <text class="tw-c6">{{day.weather.wind}} {{day.weather.windSpeed}}&#10;{{day.weather.level}}</text>
+    </view>
+  </view>
+
+  <view class="tide-mode-row">
+    <text class="tide-mode-label">🎣 钓鱼模式</text>
+    <switch checked="{{fishingMode}}" bindchange="onFishingToggle" color="#0F5F5C" />
+    <text class="tide-mode-hint">{{fishingMode ? '已高亮最佳作钓窗口' : '打开后高亮满潮前后与干潮赶海窗口'}}</text>
+  </view>
+  <view class="tide-windows" wx:if="{{fishingMode}}">
+    <view class="tide-window" wx:for="{{bestWindows}}" wx:key="range">🎣 {{item.range}} · {{item.label}}</view>
   </view>
 </view>
+
+<view class="tide-strip" wx:if="{{tideDays.length}}">
+  <view class="strip-item {{dayIndex === item.index ? 'strip-active' : ''}}" wx:for="{{tideDays}}" wx:key="fullDate" bindtap="onTideDayTap" data-index="{{item.index}}">
+    <text class="strip-date">{{item.date}}</text>
+    <text class="strip-week">{{item.weekday}}</text>
+    <text class="strip-lunar" wx:if="{{item.lunar}}">{{item.lunar}}</text>
+    <text class="strip-type" wx:if="{{item.tideType}}">{{item.tideType}}</text>
+  </view>
+</view>
+
+<view class="tide-nav" wx:if="{{day}}">
+  <view class="tide-nav-btn" bindtap="onTidePrev">前一天</view>
+  <text class="tide-nav-date">{{day.fullDate}}</text>
+  <text class="tide-nav-label">潮报</text>
+  <view class="tide-nav-btn" bindtap="onTideNext">后一天</view>
+</view>
+
+<view class="card" wx:if="{{segments.length}}">
+  <view class="tide-seg-title">导航和涨退潮情况</view>
+  <view class="tide-seg-row" wx:for="{{segments}}" wx:key="from">
+    <text class="seg-time">{{item.from}} - {{item.toLabel}}</text>
+    <text class="seg-dir {{item.dir === '涨潮' ? 'up' : 'down'}}">{{item.dir}}</text>
+    <text class="seg-h">{{item.fromH}} ➤ {{item.toH}} ≈ {{item.diff}}米</text>
+  </view>
+  <view class="tide-extrema">
+    <view class="ext-col" wx:for="{{extremaList}}" wx:key="time">
+      <text class="ext-type {{item.type === 'H' ? 'high' : 'low'}}">{{item.type === 'H' ? '满潮' : '干潮'}}</text>
+      <text class="ext-time">{{item.label}}</text>
+    </view>
+  </view>
+</view>
+
+<view class="tide-note" wx:if="{{tideNote}}">{{tideNote}}</view>
+
 <view class="section-title">最佳出钓时间</view>
 <view class="card">
   <view class="best-day" wx:for="{{bestDays}}" wx:key="date">🎣 {{item.date}}（{{item.weekday}}）钓鱼指数 {{item.index}}分 · {{item.indexText}}</view>

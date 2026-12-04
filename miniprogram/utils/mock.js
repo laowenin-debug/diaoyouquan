@@ -301,19 +301,67 @@ const orders = [
   { id: 'DYQ20261125006', productId: 'g2', productName: '玄武岩6.3米综合竿', buyer: '湖畔老李', qty: 1, amount: 459, status: '待核销', date: '2026-11-25' }
 ];
 
-// ---------- 潮汐表（3 个港口，各 2 天） ----------
+// ---------- 潮汐表（v2.4：东莞金泰花园在前，默认站） ----------
+// 东莞金泰花园 12月3日：lao 2026-12-03 发来的潮汐 App 截图原文——
+//   干潮 1:30 1.5米、满潮 7:00 2.3米、干潮 15:00 1.2米、满潮 21:50 2.4米，
+//   0:00 潮高 1.7米、23:59 潮高 2.0米，农历廿五、小潮(死汛)、星期四；
+//   当日实况行（截图 14:30）：28°C、湿度 52.0%、多云、可见 19.31km、
+//   气压 1018hPa、辐射 551.4、浪 0.0米、东风 5.42km/h 2级、风向 120.31°。
+// 12月4–9日：演示推算（非实测）——满/干潮时刻按半日潮约 +50 分钟/日推后，
+//   潮差随小潮→中潮→大潮放大；农历、潮汛类型取自截图的 7 天潮汛条。
+//   和风 KEY 配好、真数据接通后，这些演示日会被实时数据替换。
+// station：和风潮汐站 LocationID（如 P66981），KEY 注册后用 GeoAPI 按经纬度
+//   查最近潮汐站填入；为空时不请求接口，只显示演示数据。
+// 厦门港 / 深圳大鹏 / 青岛：沿用原来的 2 天演示数据（无农历、潮汛和实况天气）。
 const tides = [
-  { port: '厦门港', days: [
-    { date: '11月28日', weekday: '周五', high: [{ time: '03:24', height: 4.2 }, { time: '15:47', height: 4.5 }], low: [{ time: '09:36', height: 0.8 }, { time: '22:05', height: 0.6 }] },
-    { date: '11月29日', weekday: '周六', high: [{ time: '04:12', height: 4.4 }, { time: '16:31', height: 4.6 }], low: [{ time: '10:18', height: 0.7 }, { time: '22:52', height: 0.5 }] }
+  { port: '东莞金泰花园', station: '', days: [
+    { date: '12月3日', fullDate: '2026-12-03', weekday: '周四', lunar: '廿五', tideType: '小潮(死汛)',
+      high: [{ time: '7:00', height: 2.3 }, { time: '21:50', height: 2.4 }],
+      low: [{ time: '1:30', height: 1.5 }, { time: '15:00', height: 1.2 }],
+      startHeight: 1.7, endHeight: 2.0,
+      weather: { temp: 28, humidity: 52, cond: '多云', wind: '东风', windSpeed: '5.42km/h', level: '2级', windDir: '120.31°', wave: 0.0, visibility: '19.31km', pressure: 1018, radiation: 551.4 } },
+    { date: '12月4日', fullDate: '2026-12-04', weekday: '周五', lunar: '廿六', tideType: '小潮(死汛)',
+      high: [{ time: '7:50', height: 2.4 }, { time: '22:40', height: 2.5 }],
+      low: [{ time: '2:20', height: 1.4 }, { time: '15:50', height: 1.1 }],
+      startHeight: 1.6, endHeight: 2.1,
+      weather: { temp: 27, humidity: 55, cond: '多云', wind: '东南风', windSpeed: '4.8km/h', level: '2级', windDir: '135°', wave: 0.1, visibility: '18km', pressure: 1017, radiation: 520 } },
+    { date: '12月5日', fullDate: '2026-12-05', weekday: '周六', lunar: '廿七', tideType: '中潮(死汛)',
+      high: [{ time: '8:40', height: 2.5 }, { time: '23:30', height: 2.6 }],
+      low: [{ time: '3:10', height: 1.3 }, { time: '16:40', height: 1.0 }],
+      startHeight: 1.5, endHeight: 2.2,
+      weather: { temp: 26, humidity: 58, cond: '多云', wind: '东风', windSpeed: '5.1km/h', level: '2级', windDir: '90°', wave: 0.1, visibility: '17km', pressure: 1016, radiation: 480 } },
+    { date: '12月6日', fullDate: '2026-12-06', weekday: '周日', lunar: '廿八', tideType: '中潮(死汛)',
+      high: [{ time: '0:20', height: 2.7 }, { time: '10:20', height: 2.7 }],
+      low: [{ time: '4:50', height: 1.2 }, { time: '17:20', height: 0.9 }],
+      startHeight: 2.2, endHeight: 2.4,
+      weather: { temp: 25, humidity: 60, cond: '阴', wind: '东北风', windSpeed: '6.0km/h', level: '3级', windDir: '45°', wave: 0.2, visibility: '15km', pressure: 1014, radiation: 320 } },
+    { date: '12月7日', fullDate: '2026-12-07', weekday: '周一', lunar: '廿九', tideType: '中潮(活汛)',
+      high: [{ time: '11:10', height: 2.8 }],
+      low: [{ time: '5:40', height: 1.1 }, { time: '18:10', height: 0.8 }],
+      startHeight: 2.4, endHeight: 2.5,
+      weather: { temp: 24, humidity: 62, cond: '小雨', wind: '北风', windSpeed: '6.5km/h', level: '3级', windDir: '0°', wave: 0.3, visibility: '12km', pressure: 1012, radiation: 210 } },
+    { date: '12月8日', fullDate: '2026-12-08', weekday: '周二', lunar: '三十', tideType: '中潮(活汛)',
+      high: [{ time: '0:50', height: 2.9 }, { time: '12:00', height: 2.9 }],
+      low: [{ time: '6:30', height: 1.0 }, { time: '19:00', height: 0.7 }],
+      startHeight: 2.5, endHeight: 2.6,
+      weather: { temp: 25, humidity: 58, cond: '多云', wind: '东北风', windSpeed: '5.5km/h', level: '2级', windDir: '45°', wave: 0.1, visibility: '16km', pressure: 1015, radiation: 420 } },
+    { date: '12月9日', fullDate: '2026-12-09', weekday: '周三', lunar: '初一', tideType: '大潮(活汛)',
+      high: [{ time: '1:00', height: 2.9 }, { time: '12:50', height: 3.0 }],
+      low: [{ time: '7:20', height: 0.9 }, { time: '19:50', height: 0.6 }],
+      startHeight: 2.6, endHeight: 2.7,
+      weather: { temp: 27, humidity: 55, cond: '晴', wind: '东风', windSpeed: '4.5km/h', level: '2级', windDir: '90°', wave: 0.0, visibility: '19km', pressure: 1017, radiation: 540 } }
   ] },
-  { port: '深圳大鹏', days: [
-    { date: '11月28日', weekday: '周五', high: [{ time: '04:05', height: 1.8 }, { time: '16:22', height: 1.9 }], low: [{ time: '10:11', height: 0.4 }, { time: '22:38', height: 0.3 }] },
-    { date: '11月29日', weekday: '周六', high: [{ time: '04:51', height: 1.9 }, { time: '17:08', height: 2.0 }], low: [{ time: '10:57', height: 0.4 }, { time: '23:21', height: 0.3 }] }
+  { port: '厦门港', station: '', days: [
+    { date: '11月28日', fullDate: '2026-11-28', weekday: '周五', high: [{ time: '03:24', height: 4.2 }, { time: '15:47', height: 4.5 }], low: [{ time: '09:36', height: 0.8 }, { time: '22:05', height: 0.6 }] },
+    { date: '11月29日', fullDate: '2026-11-29', weekday: '周六', high: [{ time: '04:12', height: 4.4 }, { time: '16:31', height: 4.6 }], low: [{ time: '10:18', height: 0.7 }, { time: '22:52', height: 0.5 }] }
   ] },
-  { port: '青岛', days: [
-    { date: '11月28日', weekday: '周五', high: [{ time: '02:48', height: 3.6 }, { time: '15:12', height: 3.8 }], low: [{ time: '08:55', height: 0.9 }, { time: '21:33', height: 0.7 }] },
-    { date: '11月29日', weekday: '周六', high: [{ time: '03:36', height: 3.7 }, { time: '16:02', height: 3.9 }], low: [{ time: '09:42', height: 0.8 }, { time: '22:19', height: 0.6 }] }
+  { port: '深圳大鹏', station: '', days: [
+    { date: '11月28日', fullDate: '2026-11-28', weekday: '周五', high: [{ time: '04:05', height: 1.8 }, { time: '16:22', height: 1.9 }], low: [{ time: '10:11', height: 0.4 }, { time: '22:38', height: 0.3 }] },
+    { date: '11月29日', fullDate: '2026-11-29', weekday: '周六', high: [{ time: '04:51', height: 1.9 }, { time: '17:08', height: 2.0 }], low: [{ time: '10:57', height: 0.4 }, { time: '23:21', height: 0.3 }] }
+  ] },
+  { port: '青岛', station: '', days: [
+    { date: '11月28日', fullDate: '2026-11-28', weekday: '周五', high: [{ time: '02:48', height: 3.6 }, { time: '15:12', height: 3.8 }], low: [{ time: '08:55', height: 0.9 }, { time: '21:33', height: 0.7 }] },
+    { date: '11月29日', fullDate: '2026-11-29', weekday: '周六', high: [{ time: '03:36', height: 3.7 }, { time: '16:02', height: 3.9 }], low: [{ time: '09:42', height: 0.8 }, { time: '22:19', height: 0.6 }] }
   ] }
 ];
 

@@ -1,6 +1,7 @@
 const mock = require('../../../utils/mock.js');
 const util = require('../../../utils/util.js');
 const api = require('../../../utils/api.js');
+const tide = require('../../../utils/tide.js');
 
 // QWeather textDay -> 页面 icon（mock 天气用的同一套 emoji）
 const COND_ICONS = [
@@ -78,7 +79,18 @@ Page({
     ports: [],
     portIndex: 0,
     port: null,
+    // v2.4 潮汐：选中站 + 选中日 + 派生展示数据
+    dayIndex: 0,
+    day: null,
     tideDays: [],
+    segments: [],
+    extremaList: [],
+    bestWindows: [],
+    fishingMode: false,
+    tideSource: '演示数据',
+    tideNote: '',
+    nowTide: null,
+    isToday: false,
     bestTimes: ['清晨 05:00–08:00（鱼儿开口高峰）', '傍晚 17:00–19:00（日落前后最活跃）', '阴天全天可钓，雨后水氧足更佳'],
     // 定位天气状态：'定位'（QWeather 实时）/ '演示数据'（mock 兜底）
     weatherSource: '演示数据',
@@ -90,7 +102,14 @@ Page({
     this.setData({ ports: mock.tides.map(function (t) { return t.port; }) });
     // 先定位再查天气；失败（拒绝授权、503 无 KEY、网络错）时兜底用 mock 演示数据
     this.locateWeather(false);
-    this.loadTide(0);
+    // 默认站：东莞金泰花园（mock.tides 第 0 个）；默认日：今天（在列表里就选中它）
+    this.loadTidePort(0);
+  },
+
+  onReady() {
+    // 画布布局完成后补画一次（onLoad 时画布可能还没量好宽）
+    var self = this;
+    setTimeout(function () { self.drawTide(); }, 300);
   },
 
   // 演示数据兜底：能对上定位城市就显示它，对不上默认厦门，并注明“演示数据”
@@ -118,7 +137,6 @@ Page({
   },
 
   // 定位天气：wx.getLocation(gcj02) -> api.getWeatherByLocation(lat, lng)
-  // （约定：D 组在 api.js 实现 getWeatherByLocation，即 request('/tools/weather?location=' + lng + ',' + lat)）
   locateWeather(manual) {
     var self = this;
     if (manual) this.setData({ locating: true });
@@ -181,25 +199,214 @@ Page({
     this.locateWeather(true);
   },
 
-  // 潮汐表：切换港口，算出每条潮汐的高度条宽度
-  loadTide(index) {
-    const port = mock.tides[index];
-    const days = port.days.map(function (day) {
-      const all = day.high.concat(day.low);
-      const max = Math.max.apply(null, all.map(function (t) { return t.height; }));
-      const fmt = function (list, type) {
-        return list.map(function (t) {
-          return Object.assign({}, t, { type: type, bar: Math.round(t.height / max * 100) });
-        });
-      };
-      const tides = fmt(day.high, '涨潮').concat(fmt(day.low, '退潮'));
-      tides.sort(function (a, b) { return a.time.localeCompare(b.time); });
-      return Object.assign({}, day, { tides: tides });
+  // ---------- 潮汐（v2.4）：24 小时曲线 + 7 天条 + 涨退潮表 ----------
+  // 切换港口：默认选中今天（在列表里），否则第 0 天
+  loadTidePort(index) {
+    var port = mock.tides[index];
+    var today = tide.todayFullDate();
+    var dayIndex = 0;
+    for (var i = 0; i < port.days.length; i++) {
+      if (port.days[i].fullDate === today) { dayIndex = i; break; }
+    }
+    this.setData({
+      portIndex: index, port: port,
+      tideDays: port.days.map(function (d, j) {
+        return { index: j, date: d.date, fullDate: d.fullDate || '', weekday: d.weekday || '',
+          lunar: d.lunar || '', tideType: d.tideType || '' };
+      })
     });
-    this.setData({ portIndex: index, port: port, tideDays: days });
+    this.selectTideDay(dayIndex, true);
   },
 
   onPortTap(e) {
-    this.loadTide(Number(e.currentTarget.dataset.index));
+    this.loadTidePort(Number(e.currentTarget.dataset.index));
+  },
+
+  // 选中某天：算分段表、钓鱼窗口、当前潮况，画曲线；station 配好就试真数据
+  selectTideDay(dayIndex, keepPort) {
+    var port = this.data.port;
+    var day = port.days[dayIndex];
+    var now = new Date();
+    var isToday = day.fullDate === tide.todayFullDate();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    this.setData({
+      dayIndex: dayIndex, day: day,
+      segments: tide.tideSegments(day),
+      extremaList: tide.extrema(day).map(function (e) {
+        return { type: e.type, label: tide.minToTime(e.min) };
+      }),
+      bestWindows: tide.bestWindows(day),
+      nowTide: isToday ? tide.nowInfo(day, nowMin) : null,
+      isToday: isToday,
+      tideSource: '演示数据',
+      tideNote: port.station
+        ? '演示数据 · 和风 KEY 未配置，配好 KEY 并填潮汐站 ID 后自动变真数据'
+        : '演示数据 · 和风 KEY 未配置，配好 KEY 后自动变真数据'
+    });
+    var self = this;
+    setTimeout(function () { self.drawTide(); }, 60);
+    this.tryRealTide(port, day);
+  },
+
+  onTideDayTap(e) {
+    this.selectTideDay(Number(e.currentTarget.dataset.index));
+  },
+
+  onTidePrev() {
+    if (this.data.dayIndex > 0) this.selectTideDay(this.data.dayIndex - 1);
+  },
+
+  onTideNext() {
+    if (this.data.dayIndex < this.data.port.days.length - 1) {
+      this.selectTideDay(this.data.dayIndex + 1);
+    }
+  },
+
+  // 钓鱼模式开关：高亮满潮前后 / 干潮后的窗口（画布重画 + 列表展示）
+  onFishingToggle(e) {
+    var on = !!(e.detail && e.detail.value);
+    this.setData({ fishingMode: on });
+    this.drawTide();
+  },
+
+  // 真潮汐：station 为空不请求；成功则用和风拐点 + 逐小时潮高替换演示日
+  // （农历、潮汛、实况天气和风不给，保留演示日的字段），失败静默留演示数据。
+  tryRealTide(port, demoDay) {
+    var self = this;
+    if (!port.station || typeof api.getTide !== 'function') return;
+    api.getTide(port.station, demoDay.fullDate).then(function (resp) {
+      var real = tide.adaptQWeatherTide(resp, demoDay.fullDate);
+      if (!real) return;
+      real.date = demoDay.date;
+      real.weekday = demoDay.weekday;
+      real.lunar = demoDay.lunar || '';
+      real.tideType = demoDay.tideType || '';
+      real.weather = demoDay.weather || null;
+      var now = new Date();
+      var isToday = real.fullDate === tide.todayFullDate();
+      var nowMin = now.getHours() * 60 + now.getMinutes();
+      self.setData({
+        day: real,
+        segments: tide.tideSegments(real),
+        extremaList: tide.extrema(real).map(function (e) {
+          return { type: e.type, label: tide.minToTime(e.min) };
+        }),
+        bestWindows: tide.bestWindows(real),
+        nowTide: isToday ? tide.nowInfo(real, nowMin) : null,
+        isToday: isToday,
+        tideSource: '实时潮汐',
+        tideNote: '和风实时潮汐 · ' + port.port
+      });
+      self.drawTide();
+    }, function () { /* 503 无 KEY / 网络错：留演示数据，不打扰 */ });
+  },
+
+  // 24 小时潮高曲线（canvas）：白天/晚上底色 + 潮高曲线 + 满/干潮钉 + 流速红线
+  // + 当前时刻线；钓鱼模式开时叠加金色窗口。画布量不到宽时跳过，等 onReady 补画。
+  drawTide() {
+    var self = this;
+    var day = this.data.day;
+    if (!day) return;
+    var query = wx.createSelectorQuery();
+    query.select('#tideCanvas').boundingClientRect(function (rect) {
+      if (!rect || !rect.width) return;
+      try {
+        var ctx = wx.createCanvasContext('tideCanvas');
+        var W = rect.width, H = rect.height;
+        var padL = 40, padR = 10, padT = 30, padB = 26;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        var series = tide.curveSeries(day, 10);
+        var maxH = 0;
+        series.forEach(function (p) { if (p.height > maxH) maxH = p.height; });
+        var yMax = Math.ceil((maxH + 0.3) * 2) / 2;
+        var X = function (min) { return padL + plotW * min / 1440; };
+        var Y = function (h) { return padT + plotH * (1 - h / yMax); };
+        // 底色：整块深海蓝；白天 6:00–18:00 稍亮
+        ctx.setFillStyle('#0E2A33');
+        ctx.fillRect(0, 0, W, H);
+        ctx.setFillStyle('rgba(79, 209, 197, 0.12)');
+        ctx.fillRect(X(360), padT, X(1080) - X(360), plotH);
+        // 网格 + Y 轴刻度
+        ctx.setStrokeStyle('rgba(255,255,255,0.14)');
+        ctx.setLineWidth(1);
+        ctx.setFontSize(20);
+        ctx.setFillStyle('rgba(255,255,255,0.75)');
+        ctx.setTextAlign('right');
+        for (var g = 0; g <= yMax + 0.001; g += 0.5) {
+          ctx.beginPath();
+          ctx.moveTo(padL, Y(g));
+          ctx.lineTo(W - padR, Y(g));
+          ctx.stroke();
+          ctx.fillText(g.toFixed(1), padL - 6, Y(g) + 7);
+        }
+        // X 轴：每 3 小时
+        ctx.setTextAlign('center');
+        for (var hh = 0; hh <= 24; hh += 3) {
+          ctx.fillText(hh + ':00', X(hh * 60), H - 6);
+        }
+        // 钓鱼模式：金色窗口
+        if (self.data.fishingMode) {
+          ctx.setFillStyle('rgba(255, 193, 7, 0.20)');
+          self.data.bestWindows.forEach(function (w) {
+            ctx.fillRect(X(w.from), padT, X(w.to) - X(w.from), plotH);
+          });
+        }
+        // 流速红线（相对流速，画在底部 16% 的带子里）
+        var flowBase = padT + plotH;
+        var flowH = plotH * 0.16;
+        ctx.beginPath();
+        ctx.setStrokeStyle('#FF5252');
+        ctx.setLineWidth(2);
+        series.forEach(function (p, i) {
+          var x = X(p.min), y = flowBase - p.flow * flowH;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        // 潮高曲线 + 填充
+        ctx.beginPath();
+        series.forEach(function (p, i) {
+          var x = X(p.min), y = Y(p.height);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.setStrokeStyle('#4FD1C5');
+        ctx.setLineWidth(3);
+        ctx.stroke();
+        ctx.lineTo(X(1440), padT + plotH);
+        ctx.lineTo(X(0), padT + plotH);
+        ctx.closePath();
+        ctx.setFillStyle('rgba(79, 209, 197, 0.25)');
+        ctx.fill();
+        // 满/干潮钉：红=满潮，紫=干潮，时间标在点上方
+        ctx.setTextAlign('center');
+        ctx.setFontSize(22);
+        tide.extrema(day).forEach(function (e) {
+          var x = X(e.min), y = Y(e.height);
+          ctx.beginPath();
+          ctx.arc(x, y, 7, 0, Math.PI * 2);
+          ctx.setFillStyle(e.type === 'H' ? '#FF6B6B' : '#B39DDB');
+          ctx.fill();
+          ctx.setFillStyle(e.type === 'H' ? '#FF8A80' : '#D1C4E9');
+          ctx.fillText(tide.minToTime(e.min), x, y - 14);
+        });
+        // 当前时刻线（仅当天）
+        if (self.data.isToday && self.data.nowTide) {
+          var now = new Date();
+          var nm = now.getHours() * 60 + now.getMinutes();
+          var nh = tide.heightAt(day, nm);
+          ctx.setStrokeStyle('rgba(255,255,255,0.65)');
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(X(nm), padT);
+          ctx.lineTo(X(nm), padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(X(nm), Y(nh), 6, 0, Math.PI * 2);
+          ctx.setFillStyle('#FFFFFF');
+          ctx.fill();
+        }
+        ctx.draw();
+      } catch (err) { /* 画布不可用时静默，列表数据不受影响 */ }
+    }).exec();
   }
 });

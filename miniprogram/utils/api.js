@@ -741,6 +741,16 @@ function getWeatherByLocation(lat, lng) {
   return request('/tools/weather?location=' + lng + ',' + lat, 'GET');
 }
 
+// ---------- 潮汐：/tools/tide（v2.4） ----------
+// location 必须是和风潮汐站 LocationID（如 P66981，见 mock.js tides 里各港口的
+// station 字段），date 是 yyyyMMdd（不传后端默认当天）。和风不给农历、潮汛
+// 类型和流速，adaptQWeatherTide（utils/tide.js）只转满/干潮拐点 + 逐小时潮高。
+function getTide(station, fullDate) {
+  var q = '/tools/tide?location=' + encodeURIComponent(station);
+  if (fullDate) q += '&date=' + require('./tide.js').dateToCompact(fullDate);
+  return request(q, 'GET');
+}
+
 // ---------- 比赛：报名 / 计分 / 申诉 / 锁定 ----------
 // 详情接口一次返回 groups / entries / 每人最新成绩 / 申诉；成绩是追加式留痕，
 // 详情只返回每人最新一条，所以页面“替换旧成绩”的逻辑仍然成立。
@@ -981,6 +991,7 @@ module.exports = {
   uploadVenuePhoto: uploadVenuePhoto,
   getWeather: getWeather,
   getWeatherByLocation: getWeatherByLocation,
+  getTide: getTide,
   adaptVenue: adaptVenue,
   adaptWildSpot: adaptWildSpot,
   adaptPost: adaptPost,
@@ -995,6 +1006,8 @@ module.exports = {
 //    本地，重新部署会丢，正式用 COS 再换；发布页由 A 组调 uploadImages 接入。
 // 2. 好友/私信：后端 v1 没有好友与聊天接口，friends/chatData 仍用 mock。
 // 3. 天气/潮汐：/tools/weather、/tools/tide 无 QWeather KEY 时返回 503，工具页仍用 mock 示例数据。
+//    潮汐（v2.4）：station 填好 + KEY 配好后工具页自动用真数据（满/干潮拐点 + 逐小时潮高）；
+//    station 为空时不请求接口。KEY 注册后还需用 GeoAPI 按经纬度查各港口的潮汐站 ID 填进 mock.js。
 // 4. 微信登录：云服务 / VPS 的 .env 里配好 WECHAT_APPID/SECRET 后 /auth/wechat-login
 //    才可用（未配时 503）；login 现在是 wx.login + code，AppID/Secret 在
 //    mp.weixin.qq.com 开发管理里拿，填到云托管控制台服务设置 → 环境变量。

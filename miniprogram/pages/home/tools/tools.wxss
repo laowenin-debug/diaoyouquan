@@ -125,3 +125,292 @@
   font-size: 28rpx;
   line-height: 2;
 }
+
+/* ---------- v2.4 潮汐曲线（按截图样式） ---------- */
+.tide-card {
+  padding: 24rpx;
+}
+
+.tide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tide-title {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #0F2A2E;
+}
+
+.tide-badge {
+  font-size: 22rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 20rpx;
+  color: #FFFFFF;
+}
+
+.badge-demo {
+  background: #C07F16;
+}
+
+.badge-live {
+  background: #0F5F5C;
+}
+
+.tide-sub {
+  font-size: 28rpx;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 16rpx;
+  color: #0F2A2E;
+}
+
+.tide-sub2 {
+  font-size: 26rpx;
+  text-align: center;
+  color: #6B7A7A;
+  margin-top: 6rpx;
+}
+
+.tide-scale {
+  font-size: 26rpx;
+  text-align: center;
+  color: #C96A2B;
+  text-decoration: underline;
+  margin: 10rpx 0;
+}
+
+.tide-now {
+  font-size: 26rpx;
+  color: #0F2A2E;
+  background: #E6F2F1;
+  border-radius: 12rpx;
+  padding: 14rpx 16rpx;
+  margin-bottom: 12rpx;
+  line-height: 1.6;
+}
+
+.tide-canvas {
+  width: 100%;
+  height: 560rpx;
+  border-radius: 16rpx;
+}
+
+.tide-legend {
+  display: flex;
+  justify-content: space-around;
+  font-size: 24rpx;
+  color: #6B7A7A;
+  padding: 12rpx 0 4rpx;
+}
+
+.dot-day { color: #4FD1C5; }
+.dot-night { color: #0E2A33; }
+.dot-flow { color: #FF5252; }
+.dot-ganhai { color: #B0BEC5; }
+
+.tide-weather {
+  margin-top: 14rpx;
+  border-top: 2rpx solid #F0F3F3;
+  padding-top: 10rpx;
+}
+
+.tw-row {
+  display: flex;
+  font-size: 24rpx;
+  line-height: 1.5;
+  padding: 8rpx 0;
+}
+
+.tw-head {
+  font-weight: bold;
+  color: #0F2A2E;
+  font-size: 26rpx;
+}
+
+.tw-c1 { width: 90rpx; }
+.tw-c2 { width: 130rpx; }
+.tw-c3 { flex: 1; }
+.tw-c4 { width: 80rpx; text-align: center; }
+.tw-c5 { width: 110rpx; text-align: center; }
+.tw-c6 { width: 150rpx; text-align: right; }
+
+.tide-mode-row {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 2rpx solid #F0F3F3;
+}
+
+.tide-mode-label {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #0F2A2E;
+}
+
+.tide-mode-hint {
+  flex: 1;
+  font-size: 22rpx;
+  color: #6B7A7A;
+  margin-left: 12rpx;
+}
+
+.tide-windows {
+  margin-top: 10rpx;
+}
+
+.tide-window {
+  font-size: 26rpx;
+  line-height: 2;
+  color: #8A6D00;
+  background: #FFF8E1;
+  border-radius: 10rpx;
+  padding: 0 14rpx;
+  margin-bottom: 8rpx;
+}
+
+.tide-strip {
+  display: flex;
+  overflow-x: scroll;
+  padding: 12rpx 20rpx;
+  white-space: nowrap;
+}
+
+.strip-item {
+  flex-shrink: 0;
+  width: 128rpx;
+  text-align: center;
+  padding: 12rpx 0;
+  margin-right: 10rpx;
+  border-radius: 12rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #E6F2F1;
+}
+
+.strip-active {
+  background: #0F5F5C;
+  border-color: #0F5F5C;
+}
+
+.strip-active .strip-date,
+.strip-active .strip-week,
+.strip-active .strip-lunar,
+.strip-active .strip-type {
+  color: #FFFFFF;
+}
+
+.strip-date {
+  display: block;
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #0F2A2E;
+}
+
+.strip-week {
+  display: block;
+  font-size: 22rpx;
+  color: #6B7A7A;
+}
+
+.strip-lunar {
+  display: block;
+  font-size: 22rpx;
+  color: #6B7A7A;
+}
+
+.strip-type {
+  display: block;
+  font-size: 22rpx;
+  color: #0F5F5C;
+  background: #E6F2F1;
+  border-radius: 8rpx;
+  margin: 4rpx 8rpx 0;
+  padding: 2rpx 0;
+}
+
+.strip-active .strip-type {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.tide-nav {
+  display: flex;
+  align-items: center;
+  padding: 4rpx 20rpx 12rpx;
+}
+
+.tide-nav-btn {
+  background: #0F5F5C;
+  color: #FFFFFF;
+  font-size: 28rpx;
+  padding: 14rpx 28rpx;
+  border-radius: 12rpx;
+}
+
+.tide-nav-date {
+  flex: 1;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #C96A2B;
+}
+
+.tide-nav-label {
+  font-size: 28rpx;
+  color: #0F2A2E;
+  margin-right: 20rpx;
+}
+
+.tide-seg-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 10rpx;
+}
+
+.tide-seg-row {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 2rpx solid #F0F3F3;
+  font-size: 26rpx;
+}
+
+.seg-time { width: 220rpx; }
+.seg-dir { width: 90rpx; font-weight: bold; }
+.seg-dir.up { color: #0F5F5C; }
+.seg-dir.down { color: #C07F16; }
+.seg-h { flex: 1; text-align: right; color: #6B7A7A; }
+
+.tide-extrema {
+  display: flex;
+  justify-content: space-around;
+  padding-top: 14rpx;
+}
+
+.ext-col {
+  text-align: center;
+}
+
+.ext-type {
+  display: block;
+  font-size: 26rpx;
+  font-weight: bold;
+}
+
+.ext-type.high { color: #E74C3C; }
+.ext-type.low { color: #7E57C2; }
+
+.ext-time {
+  display: block;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #0F2A2E;
+}
+
+.tide-note {
+  font-size: 22rpx;
+  color: #6B7A7A;
+  padding: 0 20rpx 8rpx;
+  line-height: 1.6;
+}

@@ -79,6 +79,24 @@ async def get_weather(
 
 
 @router.get("/tide")
-async def get_tide(port: str):
-    """海洋潮汐：QWeather /v7/ocean/tide 原样透传。"""
-    return await _passthrough("/v7/ocean/tide", {"location": port})
+async def get_tide(
+    location: str = Query(
+        description="和风潮汐站 LocationID，如 P66981（不是港口名）"
+    ),
+    date: str | None = Query(
+        default=None,
+        description="日期 yyyyMMdd，如 20261203；不传默认今天（东八区）",
+    ),
+):
+    """海洋潮汐：QWeather /v7/ocean/tide 原样透传。
+
+    v2.4 修正：和风潮汐接口要求 location 是潮汐站 LocationID（不是港口名，
+    如“厦门港”查不到），且 date 必填（yyyyMMdd，10 天内）。
+    潮汐站 ID 在 QWeather KEY 注册后用 GeoAPI 按经纬度查最近潮汐站得到，
+    填进小程序 mock.js 里各港口的 station 字段；为空时小程序不调本接口。
+    """
+    if date is None:
+        from datetime import datetime, timedelta, timezone
+
+        date = datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")
+    return await _passthrough("/v7/ocean/tide", {"location": location, "date": date})
